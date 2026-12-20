@@ -24,16 +24,19 @@ de thrash** fotocopiada para un **fanzine**, la escena punk en la que ella se fo
   - El cálculo está en `src/puntos/simulacion.js` (solo mueve los puntos despiertos) y la conversión de imagen a puntos,
     en `src/puntos/muestreo.js`. Cada archivo de `public/img/puntos/` guarda la luz clara en la mitad de arriba y la
     roja en la de abajo; de las imágenes originales se sacaron los textos y la barra del programa que las hizo.
-- **Presencias** (`src/componentes/Presencia.jsx`, dibujos en `src/puntos/figuras.js`): siluetas chicas, de los mismos
-  puntos, posadas en el borde de los contenedores. Tienen que **inquietar, no dar ternura**: cuerpos flacos y demasiado
-  largos, cabeza chica, casi todo a oscuras y la luz solo en la cara y en las manos.
-  - No llegan: de a poco se nota que estaban ahí, sin mostrar la cara. Cuando el puntero se acerca (o cada tanto, solas)
-    de golpe ya están mirando. Al tocarlas se les abre la cara un instante y se hacen ceniza. **No dicen de dónde
-    vienen**: ese texto se sacó a pedido. Vuelven si se sale de ahí y pasan veinte segundos.
+- **Presencias** (`src/componentes/Presencia.jsx`, dibujos en `src/puntos/`): detalles chicos, de los mismos puntos, en el
+  borde de los contenedores. Tienen que **inquietar, no dar ternura**, y **no dicen de dónde vienen**. Son de dos tipos,
+  polillas y velas. Antes se probaron y se sacaron siluetas de espectros, cuervos (muy de Edgar Allan Poe) y dedos que
+  agarraban los bordes: **sus cuentos no son de monstruos**.
+  - **Polillas** (`polillas.js`): negras, con las alas abiertas. Si las tocan se van a los tumbos hasta salir de la
+    pantalla y vuelven a posarse al rato. En «Corte de luz» van tres hacia la linterna. En las
+    tapas van al costado (`costado`), para no tapar el nombre. Están en *El año de la rata*,
+    *Un lugar soleado para gente sombría* y el pie.
+  - **Velas** (`velas.js`): rojas y chorreadas, como las de los altares de la ruta. Se apagan con un hilo de humo y más
+    tarde se prenden solas. Están en la biografía, *La virgen de la tosquera*, dos libros de cuentos y la página perdida.
+  - En el celular hay una sola polilla por lugar, más chica. Con «reducir movimiento» no se animan.
   - Son adorno: no las leen los lectores de pantalla ni tapan enlaces.
-  - Para sumar una: `<Presencia tipo="perro" x={80} />` dentro de un elemento con la clase `con-presencia`.
-    Tipos: `sentada`, `asomada`, `perro`, `arqueada`, `parado`, `tres`. Cada una se dibuja en tres posturas: `quieta`,
-    `mira` y `grita`.
+  - Para sumar una: `<Presencia tipo="velas" x={80} />` dentro de un elemento con la clase `con-presencia`.
 - **Fotos de la biografía en fotocopia** (`src/componentes/Xerox.jsx`): se procesan en el navegador, en blanco y negro
   con tramado de Atkinson, como un fanzine.
 - **Portada como remera:** el nombre arriba, la cara debajo y el texto al pie. En pantallas apaisadas el nombre va en un
@@ -68,9 +71,8 @@ sobre la imagen** (agrupamiento de colores, de mayor a menor superficie), y la t
 - El botón de la portada que baja a los libros dice **«Bajar es lo peor»**, el título de su primera novela.
 - La página que no existe (404) se llama **«Esta página se perdió»**, por *Chicos que vuelven*. Tampoco lo
   nombra, a pedido.
-- **Las presencias** salen de sus cuentos, sin decirlo: la que está sentada y sin un brazo, de «La casa de Adela»; los
-  dedos sobre el tráiler, de *Mis muertos tristes*; el perro, de «La virgen de la tosquera»; los parados, de *Chicos que
-  vuelven*. En las fichas, ver `presencias` en `src/paginas/Libro.jsx`.
+- **Las presencias** rozan sus cuentos sin decirlo: los altares de santos paganos y los bichos que entran con los
+  apagones. En las fichas, ver `presencias` en `src/paginas/Libro.jsx`.
 - Los textos nombran a sus personajes y cuentos: Juan y Gaspar (*Nuestra parte de noche*), Ema y Julie
   (*Mis muertos tristes*), «La casa de Adela».
 

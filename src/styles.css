@@ -137,7 +137,7 @@ main:focus {
   outline: none;
 }
 
-/* Los puntos que se van de una presencia pueden pasar el borde de la pantalla sin ensancharla
+/* Lo que sobresale de una presencia puede pasar el borde de la pantalla sin ensancharla
    (`clip` y no `hidden`, para no romper los elementos pegajosos). */
 #root {
   overflow-x: clip;
@@ -477,7 +477,7 @@ main:focus {
   }
 }
 
-/* ——— Presencias (Presencia.jsx): siluetas posadas en el borde de los contenedores ——— */
+/* ——— Presencias (Presencia.jsx): polillas y velas en el borde de los contenedores ——— */
 
 .con-presencia {
   position: relative;
@@ -493,7 +493,8 @@ main:focus {
   pointer-events: none;
 }
 
-.presencia canvas {
+.presencia canvas,
+.cielo canvas {
   position: absolute;
   max-width: none;
   image-rendering: pixelated;
@@ -501,17 +502,20 @@ main:focus {
 
 .presencia-zona {
   position: absolute;
-  pointer-events: none;
 }
 
-.presencia[data-estado='posada'] .presencia-zona {
-  pointer-events: auto;
+/* Por donde vuelan las polillas: encima de toda la página, también del encabezado. */
+.cielo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 /* Aire para que la figura no pise el texto del encabezado de la sección. */
 @media (max-width: 1100px) {
-  .seccion-cabeza + .con-presencia,
-  .seccion-cabeza + .serie {
+  .seccion-cabeza + .con-presencia {
     margin-top: 100px;
   }
 }
@@ -1729,7 +1733,8 @@ main:focus {
   }
 
   .libro-tapa {
-    position: static;
+    position: relative;
+    top: 0;
     max-width: 300px;
   }
 }

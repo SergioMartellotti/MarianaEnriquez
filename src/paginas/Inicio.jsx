@@ -67,10 +67,7 @@ function Libros() {
         <h2 id="libros-titulo">Libros</h2>
         <p>Novelas, cuentos y crónicas, de 1995 a hoy. Traducidos a más de treinta idiomas.</p>
       </header>
-      <div className="con-presencia">
-        <Destacado libro={libroPorSlug(inicio.destacado)} />
-        <Presencia tipo="sentada" x={52} />
-      </div>
+      <Destacado libro={libroPorSlug(inicio.destacado)} />
       <ul className="estante">
         {inicio.estante.map(libroPorSlug).map((libro) => (
           <li key={libro.slug}>
@@ -102,10 +99,7 @@ function Adaptaciones() {
         <p>Sus cuentos en Netflix y en el cine.</p>
       </header>
       <article className="serie" aria-labelledby="serie-titulo">
-        <div className="con-presencia">
-          <Trailer id={serie.youtube} titulo={serie.titulo} />
-          <Presencia tipo="asomada" x={74} />
-        </div>
+        <Trailer id={serie.youtube} titulo={serie.titulo} />
         <div className="serie-texto">
           <p className="serie-donde">Serie de {serie.direccion} en {serie.donde}</p>
           <h3 id="serie-titulo">{serie.titulo}</h3>
@@ -139,7 +133,7 @@ function Biografia() {
   const { calaveras } = fotos;
   return (
     <section className="seccion fanzine con-presencia" aria-labelledby="bio-titulo">
-      <Presencia tipo="tres" x={78} />
+      <Presencia tipo="velas" x={78} />
       <div className="fanzine-hoja">
         <h2 id="bio-titulo">Biografía</h2>
         <figure className="fanzine-foto">

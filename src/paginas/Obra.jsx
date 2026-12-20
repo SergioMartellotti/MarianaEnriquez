@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import Presencia from '../componentes/Presencia.jsx';
 import Tapa from '../componentes/Tapa.jsx';
 import { TIPOS, libros, otrosTitulos, porAnio } from '../datos/libros.js';
 import { enlace } from '../ruta.js';
@@ -70,7 +69,6 @@ export default function Obra() {
         {actual && (
           <aside className="gira-tapa" aria-hidden="true">
             <Tapa key={actual.slug} libro={actual} carga="eager" />
-            <Presencia tipo="asomada" x={62} sobreClaro />
           </aside>
         )}
       </div>

@@ -9,7 +9,7 @@ export default function NoEncontrada() {
       <p>A veces lo perdido regresa. Esta página no.</p>
       <p className="con-presencia perdida-volver">
         <a className="boton" href={enlace('')}>Volver al inicio</a>
-        <Presencia tipo="tres" x={50} />
+        <Presencia tipo="velas" x={50} />
       </p>
     </section>
   );

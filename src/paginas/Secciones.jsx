@@ -56,10 +56,7 @@ export function PaginaAdaptaciones() {
       </header>
 
       <article className="serie" aria-labelledby="serie-titulo">
-        <div className="con-presencia">
-          <Trailer id={serie.youtube} titulo={serie.titulo} />
-          <Presencia tipo="asomada" x={74} />
-        </div>
+        <Trailer id={serie.youtube} titulo={serie.titulo} />
         <div className="serie-texto">
           <p className="serie-donde">Serie de {serie.direccion} en {serie.donde}</p>
           <h3 id="serie-titulo">{serie.titulo}</h3>
@@ -82,7 +79,7 @@ export function PaginaAdaptaciones() {
           const libro = libroPorSlug(p.libro);
           return (
             <li key={p.slug} className="pelicula con-presencia">
-              {p.slug === 'la-virgen-de-la-tosquera' && <Presencia tipo="perro" x={88} />}
+              {p.slug === 'la-virgen-de-la-tosquera' && <Presencia tipo="velas" x={88} />}
               <span className="pelicula-anio">{p.anio}</span>
               <div className="pelicula-texto">
                 <h3>{p.titulo}</h3>
@@ -112,7 +109,7 @@ export function PanelIlustrado({ ilustrado, children }) {
   const libro = libroPorSlug(ilustrado.libro);
   return (
     <article className={`ilustrado ilustrado-${libro.slug} con-presencia`}>
-      {libro.slug === 'el-ano-de-la-rata' && <Presencia tipo="arqueada" x={82} />}
+      {libro.slug === 'el-ano-de-la-rata' && <Presencia tipo="polillas" x={82} cuantas={3} />}
       <a className="ilustrado-tapa" href={enlace(`libros/${libro.slug}`)} tabIndex={-1} aria-hidden="true">
         <Tapa libro={libro} />
       </a>

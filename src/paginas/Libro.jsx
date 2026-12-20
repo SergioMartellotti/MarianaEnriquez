@@ -4,15 +4,12 @@ import { TIPOS, porAnio } from '../datos/libros.js';
 import { adaptaciones, ilustrados } from '../datos/obra-ajena.js';
 import { enlace } from '../ruta.js';
 
-// Quién se posa sobre la tapa de cada libro: solo los que tienen un cuento o un personaje que venir.
+// Qué aparece en la tapa de algunos libros. Las velas, arriba; las polillas, al costado, para no tapar el nombre.
 const presencias = {
-  'nunca-cruces-ese-umbral': 'sentada',
-  'las-cosas-que-perdimos-en-el-fuego': 'sentada',
-  'un-lugar-soleado-para-gente-sombria': 'arqueada',
-  'el-ano-de-la-rata': 'arqueada',
-  'nuestra-parte-de-noche': 'asomada',
-  'chicos-que-vuelven': 'parado',
-  'los-peligros-de-fumar-en-la-cama': 'perro',
+  'las-cosas-que-perdimos-en-el-fuego': { tipo: 'velas', x: 64 },
+  'los-peligros-de-fumar-en-la-cama': { tipo: 'velas', x: 64, cuantas: 2 },
+  'un-lugar-soleado-para-gente-sombria': { tipo: 'polillas', costado: true, x: 78, cuantas: 2 },
+  'el-ano-de-la-rata': { tipo: 'polillas', costado: true, x: 58 },
 };
 
 // Ficha de un libro, con la idea de stephenking.com: la tapa nítida sobre la misma tapa
@@ -35,7 +32,7 @@ export default function Libro({ libro }) {
         </p>
         <div className="libro-tapa con-presencia">
           <Tapa libro={libro} carga="eager" />
-          {presencias[libro.slug] && <Presencia tipo={presencias[libro.slug]} x={64} sobreClaro />}
+          {presencias[libro.slug] && <Presencia {...presencias[libro.slug]} />}
         </div>
         <div className="libro-texto">
           <p className="libro-tipo">

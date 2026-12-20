@@ -43,7 +43,7 @@ export function Encabezado({ actual, aOscuras, alternarLuz }) {
 export function Pie() {
   return (
     <footer className="pie con-presencia">
-      <Presencia tipo="parado" x={86} />
+      <Presencia tipo="polillas" x={86} cuantas={2} />
       <p className="pie-marca marca">
         Mariana
         <br />
