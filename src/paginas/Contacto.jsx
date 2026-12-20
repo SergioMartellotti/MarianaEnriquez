@@ -1,5 +1,1 @@
-import { SeccionContacto } from './Secciones.jsx';
-
-export default function Contacto() {
-  return <SeccionContacto completa />;
-}
+export { PaginaContacto as default } from './Secciones.jsx';

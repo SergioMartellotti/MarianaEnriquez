@@ -1,24 +1,30 @@
 import { useEffect, useState } from 'react';
 
 // Convierte una foto en «fotocopia»: blanco y negro de un solo bit, tramado como las fotocopias
-// de fanzine (difusión de Atkinson). Con `rojo`, los rojos intensos (el labial de la portada)
-// quedan en color y todo lo demás pasa a tinta.
+// de fanzine (difusión de Atkinson). Con `rojo`, los rojos intensos (un labial) quedan en color y
+// todo lo demás pasa a tinta. Se usa en las fotos de la biografía; los retratos de la portada y de
+// la cita son otra cosa (ver RetratoPuntos.jsx).
 //
-// La foto se procesa en el navegador. Si el servidor de la imagen no permite leerla (CORS),
-// se muestra la foto original con un filtro de contraste, sin romper nada.
-// Cuando las fotos estén en /public se puede procesar una sola vez al publicar.
+// La foto se procesa en el navegador. Si no se puede leer la imagen, se muestra la foto
+// original con un filtro de contraste, sin romper nada.
 
 const cache = new Map();
+const imagenes = new Map();
 
 function cargar(src) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.decoding = 'async';
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = src;
-  });
+  if (!imagenes.has(src)) {
+    const promesa = new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.decoding = 'async';
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+    promesa.catch(() => imagenes.delete(src));
+    imagenes.set(src, promesa);
+  }
+  return imagenes.get(src);
 }
 
 const hexARgb = (hex) => {
@@ -29,11 +35,39 @@ const hexARgb = (hex) => {
 function esRojo(r, g, b) {
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
-  if (max < 90 || max !== r) return false;
+  if (max < 105 || max !== r) return false; // los rojos muy oscuros (sombras) no cuentan
   const sat = (max - min) / max;
   if (sat < 0.6) return false;
   const tono = ((g - b) / (max - min)) * 60; // entre -60 y 60 cuando el rojo manda
   return tono > -22 && tono < 16;
+}
+
+// Saca las manchas rojas chicas (sombras rojizas de la piel, la nariz) y deja las grandes, como
+// los labios y el collar: achica la máscara `pasos` veces y después la vuelve a agrandar.
+function pasoMascara(mascara, w, h, achicar) {
+  const copia = mascara.slice();
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      const vecinos =
+        copia[i - w - 1] + copia[i - w] + copia[i - w + 1] +
+        copia[i - 1] + copia[i + 1] +
+        copia[i + w - 1] + copia[i + w] + copia[i + w + 1];
+      if (achicar && copia[i] && vecinos < 8) mascara[i] = 0;
+      if (!achicar && !copia[i] && vecinos > 0) mascara[i] = 1;
+    }
+  }
+}
+
+// Después rellena los huecos de adentro (agranda y achica), para que el rojo quede pleno, como una
+// tinta de serigrafía.
+function limpiarMascara(mascara, w, h, abrir = 2, cerrar = 3) {
+  const original = mascara.slice();
+  for (let n = 0; n < abrir; n++) pasoMascara(mascara, w, h, true);
+  for (let n = 0; n < abrir; n++) pasoMascara(mascara, w, h, false);
+  for (let i = 0; i < mascara.length; i++) mascara[i] &= original[i];
+  for (let n = 0; n < cerrar; n++) pasoMascara(mascara, w, h, false);
+  for (let n = 0; n < cerrar; n++) pasoMascara(mascara, w, h, true);
 }
 
 async function procesar(src, { ancho, negro, blanco, gamma, tinta, papel, rojo, recorte }) {
@@ -66,6 +100,8 @@ async function procesar(src, { ancho, negro, blanco, gamma, tinta, papel, rojo, 
     base[i] = luz[i];
     if (rojo && esRojo(r, g, b)) mascara[i] = 1;
   }
+  // La limpieza se mide en puntos: con menos puntos se achica y agranda menos.
+  if (rojo) limpiarMascara(mascara, w, h, Math.max(1, Math.round((2 * w) / 600)), Math.max(1, Math.round((3 * w) / 600)));
 
   // Difusión de Atkinson: reparte solo 6/8 del error, por eso las luces y las sombras se «queman»
   // como en una fotocopia gastada.

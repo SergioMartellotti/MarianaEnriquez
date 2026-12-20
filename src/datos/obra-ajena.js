@@ -17,6 +17,7 @@ export const adaptaciones = [
     basada: ['Mis muertos tristes', 'Julie', 'Un lugar soleado para gente sombría', 'Cuando hablábamos con los muertos'],
     sinopsis:
       'Ema, una médica recién jubilada, puede ver a los muertos. Cuando llega su sobrina Julie y matan a tres adolescentes en Piedrabuena, los fantasmas que ella cargaba sola empiezan a aparecerse en todo el barrio.',
+    resumen: 'Ema, una médica recién jubilada, puede ver a los muertos. Los fantasmas que cargaba sola empiezan a aparecerse en todo el barrio.',
     youtube: '2IEsP8uhUBY',
     enlace: 'https://www.netflix.com/search?q=Mis%20muertos%20tristes',
     libro: 'un-lugar-soleado-para-gente-sombria',
@@ -77,18 +78,19 @@ export const ilustrados = [
     ilustrador: 'Helia Toledo',
     libro: 'ese-verano-a-oscuras',
     anio: 2019,
-    estilo: 'Dibujo en tonos sepia, como una foto vieja del verano del 89: dos chicas fumando, sentadas en el cordón de la vereda.',
+    estilo: 'Una tapa en tonos tierra, como una foto vieja del verano del 89: dos chicas fumando, sentadas en el cordón de la vereda.',
     paleta: ['#e6e4d6', '#95745e', '#a98c71', '#795d51', '#bfae97', '#423c3a'],
   },
 ];
 
+// Los que llevan `principal` son los que se ven en el inicio.
 export const premios = [
-  { anio: 2025, nombre: 'World Fantasy Award', detalle: 'Mejor colección, por A Sunny Place for Shady People' },
+  { anio: 2025, nombre: 'World Fantasy Award', detalle: 'Mejor colección, por A Sunny Place for Shady People', principal: true },
   { anio: 2024, nombre: 'Premio Iberoamericano de Letras José Donoso', detalle: 'Universidad de Talca, Chile' },
   { anio: 2024, nombre: 'Konex de Platino', detalle: 'Cuento, 2019–2023' },
   { anio: 2022, nombre: 'Grand Prix de l’Imaginaire', detalle: 'Mejor novela extranjera, por Notre part de nuit' },
-  { anio: 2021, nombre: 'International Booker, finalista', detalle: 'The Dangers of Smoking in Bed, traducción de Megan McDowell' },
-  { anio: 2019, nombre: 'Premio Herralde de Novela', detalle: 'Nuestra parte de noche' },
+  { anio: 2021, nombre: 'International Booker, finalista', detalle: 'The Dangers of Smoking in Bed, traducción de Megan McDowell', principal: true },
+  { anio: 2019, nombre: 'Premio Herralde de Novela', detalle: 'Nuestra parte de noche', principal: true },
   { anio: 2019, nombre: 'Premio de la Crítica', detalle: 'Narrativa en castellano, por Nuestra parte de noche' },
   { anio: 2017, nombre: 'Premi Ciutat de Barcelona', detalle: 'Literatura en lengua castellana, por Las cosas que perdimos en el fuego' },
 ];

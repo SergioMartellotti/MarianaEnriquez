@@ -19,6 +19,10 @@
 
   --gotica: 'Grenze Gotisch Variable', 'Grenze Gotisch', 'UnifrakturCook', Georgia, serif;
   --texto: 'Grenze', Georgia, 'Times New Roman', serif;
+  /* El nombre (portada, encabezado y pie): fraktur, la letra de las remeras de metal. */
+  --nombre: 'UnifrakturMaguntia', var(--gotica);
+  --nombre-peso: 400;
+  --nombre-espacio: 0;
 
   --ancho: 1240px;
   --margen: clamp(20px, 4.5vw, 56px);
@@ -133,21 +137,20 @@ main:focus {
   outline: none;
 }
 
-/* ——— Logotipo ——— */
-
-.logotipo {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
+/* Los puntos que se van de una presencia pueden pasar el borde de la pantalla sin ensancharla
+   (`clip` y no `hidden`, para no romper los elementos pegajosos). */
+#root {
+  overflow-x: clip;
 }
 
-.logotipo-tinta {
-  fill: var(--hueso);
-}
+/* ——— Nombre (encabezado, portada y pie) ——— */
 
-.logotipo-sombra {
-  fill: var(--labial);
+.marca {
+  font-family: var(--nombre);
+  font-weight: var(--nombre-peso);
+  letter-spacing: var(--nombre-espacio);
+  line-height: 1;
+  color: var(--hueso);
 }
 
 /* ——— Encabezado ——— */
@@ -166,17 +169,15 @@ main:focus {
 }
 
 .encabezado-marca {
-  display: block;
-  width: 236px;
   flex: none;
+  font-size: 1.75rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 160ms ease;
 }
 
-.encabezado-marca .logotipo-tinta {
-  transition: fill 160ms ease;
-}
-
-.encabezado-marca:hover .logotipo-tinta {
-  fill: #fff;
+.encabezado-marca:hover {
+  color: #fff;
 }
 
 .menu {
@@ -239,7 +240,7 @@ main:focus {
   }
 
   .encabezado-marca {
-    width: 190px;
+    font-size: 1.5rem;
   }
 
   .menu-boton {
@@ -275,12 +276,43 @@ main:focus {
 
 @media (max-width: 480px) {
   .encabezado-marca {
-    width: 150px;
+    font-size: 1.3rem;
   }
 
   .luz-boton {
     padding: 6px 8px;
   }
+}
+
+/* ——— Retratos de puntos (RetratoPuntos.jsx) ——— */
+
+/* El lienzo ocupa todo el contenedor, para que los puntos puedan irse lejos; el lugar del
+   retrato lo da el marco, que no se ve. */
+.puntos-lienzo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -2;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.puntos-marco {
+  pointer-events: none;
+}
+
+/* La luz del escáner que va dejando caer los puntos. */
+.puntos-luz {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  height: 2px;
+  background: var(--hueso);
+  box-shadow: 0 0 18px 6px rgb(236 230 218 / 0.45), 0 0 80px 20px rgb(208 20 44 / 0.18);
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* ——— Portada: el frente de la remera ——— */
@@ -293,76 +325,54 @@ main:focus {
   padding: 0 var(--margen) clamp(20px, 3vh, 32px);
   overflow: hidden;
   isolation: isolate;
+  /* El dedo corre los puntos de costado sin trabar el desplazamiento de la página. */
+  touch-action: pan-y pinch-zoom;
 }
 
-.portada-retrato {
+.portada-marco {
   position: absolute;
-  inset: 0;
-  z-index: -2;
-}
-
-.portada-retrato .xerox {
-  position: absolute;
-  top: clamp(90px, 21%, 240px);
+  bottom: -1.5%;
   left: 50%;
-  height: 100%;
-  width: auto;
-  max-width: none;
+  height: 93%;
+  aspect-ratio: 1;
   transform: translateX(-50%);
-  image-rendering: pixelated;
 }
 
-.portada-retrato .xerox-cargando {
-  width: 100%;
-}
-
-.portada-retrato .xerox-respaldo {
-  filter: grayscale(1) contrast(1.7) brightness(1.05);
-  image-rendering: auto;
-}
-
-/* Como en una remera: el nombre arriba y la cara debajo. Las sombras ayudan a leer el
-   nombre sobre el pelo y los textos de abajo sobre la ropa. */
-.portada::before,
-.portada::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: -1;
-}
-
-.portada::before {
-  top: 0;
-  height: 30%;
-  background: linear-gradient(to bottom, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0));
-}
-
-.portada::after {
-  bottom: 0;
-  height: 26%;
-  background: linear-gradient(to bottom, rgb(0 0 0 / 0), rgb(0 0 0 / 0.9) 60%, #000);
-}
-
+/* En apaisado el nombre va en un renglón: así entran la cara entera y el pentagrama. El borde
+   negro de las letras las despega de los puntos que les pasan por detrás. */
 .portada-nombre {
   grid-row: 1;
   justify-self: center;
-  width: min(92vw, 940px, calc((100svh - var(--alto-encabezado)) * 1.06));
-  margin: clamp(18px, 4.5vh, 48px) 0 0;
-}
-
-.portada-nombre .logotipo {
-  filter: url(#gastado);
+  margin: clamp(14px, 3vh, 32px) 0 0;
+  font-family: var(--nombre);
+  font-weight: var(--nombre-peso);
+  letter-spacing: var(--nombre-espacio);
+  font-size: clamp(4.25rem, min(12.4vw, 26svh), 13.5rem);
+  line-height: 0.86;
+  text-align: center;
+  color: var(--hueso);
+  text-wrap: nowrap;
+  -webkit-text-stroke: 0.07em #000;
+  paint-order: stroke fill;
+  pointer-events: none;
 }
 
 .portada-pie {
   grid-row: 3;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
   align-items: end;
+  justify-content: space-between;
   gap: 24px;
   font-size: var(--t-chica);
   color: var(--hueso-suave);
+  /* Un halo negro, para que los puntos sueltos no se mezclen con la letra chica. */
+  text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 5px #000, 0 0 8px #000;
+}
+
+.portada-izquierda {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
 }
 
 .portada-oficio {
@@ -370,7 +380,6 @@ main:focus {
 }
 
 .portada-aviso {
-  justify-self: end;
   max-width: 30ch;
   text-align: right;
   text-decoration: none;
@@ -389,14 +398,17 @@ main:focus {
 }
 
 .portada-bajar {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  color: var(--hueso-suave);
-  font-size: var(--t-chica);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  color: var(--hueso);
+  font-family: var(--gotica);
+  font-size: var(--t-sub);
+  line-height: 1.05;
 }
 
-.portada-bajar::after {
+.portada-bajar::before {
   content: '';
   width: 1px;
   height: 34px;
@@ -404,38 +416,12 @@ main:focus {
 }
 
 .portada-bajar:hover {
-  color: var(--hueso);
+  color: var(--labial);
 }
 
-/* Un solo momento coreografiado: el nombre se estampa y el retrato entra como en la
-   fotocopiadora, con la luz del escáner bajando. */
 @media (prefers-reduced-motion: no-preference) {
   .portada-nombre {
     animation: estampa 620ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms both;
-  }
-
-  .portada-retrato .xerox {
-    clip-path: inset(0 0 100% 0);
-  }
-
-  .portada-lista .portada-retrato .xerox {
-    animation: escaneo 1500ms cubic-bezier(0.45, 0, 0.3, 1) forwards;
-  }
-
-  .portada-retrato::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 2px;
-    background: var(--hueso);
-    box-shadow: 0 0 18px 6px rgb(236 230 218 / 0.45), 0 0 80px 20px rgb(208 20 44 / 0.18);
-    opacity: 0;
-  }
-
-  .portada-lista .portada-retrato::after {
-    animation: luz-escaner 1500ms cubic-bezier(0.45, 0, 0.3, 1) forwards;
   }
 }
 
@@ -453,55 +439,80 @@ main:focus {
   }
 }
 
-@keyframes escaneo {
-  to {
-    clip-path: inset(0 0 0 0);
+/* Pantallas verticales: el nombre en dos renglones y la cara debajo, al ancho de la pantalla. */
+@media (max-aspect-ratio: 1 / 1) {
+  .portada-nombre {
+    font-size: clamp(4.25rem, min(22vw, 16svh), 13.5rem);
+    line-height: 0.8;
   }
-}
 
-@keyframes luz-escaner {
-  0% {
-    top: 0;
-    opacity: 1;
+  .portada-nombre span {
+    display: block;
   }
-  92% {
-    top: 100%;
-    opacity: 1;
-  }
-  100% {
-    top: 100%;
-    opacity: 0;
+
+  .portada-marco {
+    top: clamp(90px, 15%, 190px);
+    bottom: auto;
+    height: auto;
+    width: min(112%, 74svh);
   }
 }
 
 @media (max-width: 720px) {
-  /* En pantalla angosta el pie ocupa más alto: la cara se achica y sube para que la
-     boca roja no quede debajo del texto. */
-  .portada-retrato .xerox {
-    top: 14%;
-    height: 64%;
-    mask-image: linear-gradient(#000 72%, transparent 98%);
-  }
-
   .portada-pie {
-    grid-template-columns: 1fr;
-    justify-items: center;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
-    gap: 18px;
+    gap: 16px;
   }
 
-  .portada-oficio {
+  .portada-izquierda {
     order: 2;
+    justify-items: center;
+    gap: 8px;
   }
 
   .portada-aviso {
-    order: 1;
-    justify-self: center;
     text-align: center;
   }
+}
 
-  .portada-bajar {
-    order: 3;
+/* ——— Presencias (Presencia.jsx): siluetas posadas en el borde de los contenedores ——— */
+
+.con-presencia {
+  position: relative;
+}
+
+.presencia {
+  position: absolute;
+  top: 0;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  color: var(--hueso);
+  pointer-events: none;
+}
+
+.presencia canvas {
+  position: absolute;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+.presencia-zona {
+  position: absolute;
+  pointer-events: none;
+}
+
+.presencia[data-estado='posada'] .presencia-zona {
+  pointer-events: auto;
+}
+
+/* Aire para que la figura no pise el texto del encabezado de la sección. */
+@media (max-width: 1100px) {
+  .seccion-cabeza + .con-presencia,
+  .seccion-cabeza + .serie {
+    margin-top: 100px;
   }
 }
 
@@ -595,6 +606,16 @@ main:focus {
   }
 }
 
+/* El cierre de cada adelanto del inicio: el botón que lleva a la página con todo. */
+.invitacion {
+  margin: clamp(36px, 5vw, 56px) 0 0;
+}
+
+.fanzine .boton {
+  background: var(--toner);
+  color: var(--papel);
+}
+
 /* ——— Libros ——— */
 
 .destacado {
@@ -643,31 +664,10 @@ main:focus {
   color: var(--hueso-suave);
 }
 
-.destacado-cuentos,
-.destacado-tambien {
-  font-size: var(--t-menor);
-  color: var(--hueso-suave);
-}
-
-.destacado-tambien {
-  margin: 0;
-  padding-top: 16px;
-  border-top: 1px solid rgb(236 230 218 / 0.16);
-}
-
 @media (max-width: 820px) {
   .destacado {
     grid-template-columns: 1fr;
   }
-}
-
-.estante-barra {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px 32px;
-  margin: clamp(48px, 7vw, 88px) 0 36px;
 }
 
 .filtros {
@@ -698,9 +698,9 @@ main:focus {
 
 .estante {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(150px, 40vw), 1fr));
-  gap: 44px clamp(18px, 2.4vw, 32px);
-  margin: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px clamp(18px, 3vw, 44px);
+  margin: clamp(48px, 7vw, 88px) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -714,7 +714,7 @@ main:focus {
 .estante-tapa {
   display: flex;
   align-items: flex-end;
-  height: clamp(200px, 22vw, 270px);
+  height: clamp(200px, 28vw, 390px);
   margin-bottom: 12px;
   border-bottom: 1px solid rgb(236 230 218 / 0.22);
 }
@@ -737,6 +737,17 @@ main:focus {
   font-family: var(--gotica);
   font-size: 1.5rem;
   line-height: 1;
+}
+
+@media (max-width: 760px) {
+  .estante {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .estante-tapa {
+    height: 58vw;
+    max-height: 340px;
+  }
 }
 
 .estante-dato {
@@ -866,6 +877,11 @@ main:focus {
   line-height: 1.45;
 }
 
+.serie-tambien {
+  color: var(--hueso-suave);
+  margin-bottom: 28px;
+}
+
 .serie .ficha {
   font-size: var(--t-menor);
 }
@@ -937,7 +953,7 @@ main:focus {
   color: var(--letra);
 }
 
-.ilustrado:nth-child(even) .ilustrado-tapa {
+.ilustrados > li:nth-child(even) .ilustrado-tapa {
   order: 2;
 }
 
@@ -997,6 +1013,12 @@ main:focus {
   max-width: 48ch;
 }
 
+.ilustrado .boton {
+  margin-top: 12px;
+  background: var(--acento);
+  color: var(--fondo);
+}
+
 .paleta {
   display: flex;
   height: 26px;
@@ -1019,7 +1041,7 @@ main:focus {
     grid-template-columns: 1fr;
   }
 
-  .ilustrado:nth-child(even) .ilustrado-tapa {
+  .ilustrados > li:nth-child(even) .ilustrado-tapa {
     order: 0;
   }
 
@@ -1032,7 +1054,7 @@ main:focus {
 
 .fanzine {
   max-width: none;
-  margin-top: clamp(80px, 11vw, 150px);
+  margin-top: clamp(130px, 12vw, 170px);
   padding: clamp(48px, 8vw, 110px) var(--margen);
   position: relative;
   isolation: isolate;
@@ -1172,6 +1194,10 @@ main:focus {
   border-top: 1px solid rgb(236 230 218 / 0.14);
 }
 
+.seccion-premios .enlace-fuerte {
+  margin-top: 28px;
+}
+
 .premio-anio {
   font-family: var(--gotica);
   font-size: var(--t-sub);
@@ -1198,16 +1224,30 @@ main:focus {
   }
 }
 
-/* ——— Cita ——— */
+/* ——— Cita: el segundo retrato de puntos, al lado de la frase ——— */
 
 .cita {
-  max-width: 980px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: clamp(28px, 5vw, 72px);
+  max-width: calc(var(--ancho) + 2 * var(--margen));
   margin: clamp(90px, 12vw, 170px) auto 0;
   padding-inline: var(--margen);
-  text-align: center;
+  touch-action: pan-y pinch-zoom;
+}
+
+.cita-marco {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  aspect-ratio: 5 / 6;
 }
 
 .cita blockquote {
+  grid-column: 2;
+  grid-row: 2;
   margin: 0;
 }
 
@@ -1230,8 +1270,27 @@ main:focus {
 }
 
 .cita figcaption {
+  grid-column: 2;
+  grid-row: 3;
   margin-top: 22px;
   color: var(--hueso-suave);
+}
+
+@media (max-width: 760px) {
+  .cita {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .cita-marco,
+  .cita blockquote,
+  .cita figcaption {
+    grid-area: auto;
+  }
+
+  .cita blockquote {
+    margin-top: 28px;
+  }
 }
 
 /* ——— Contacto ——— */
@@ -1298,7 +1357,9 @@ main:focus {
 
 .pie-marca {
   grid-area: marca;
-  max-width: 240px;
+  margin: 0;
+  font-size: 3.5rem;
+  line-height: 0.9;
 }
 
 .pie-menu {
@@ -1344,7 +1405,7 @@ main:focus {
   }
 
   .pie-marca {
-    max-width: 180px;
+    font-size: 2.75rem;
   }
 }
 
@@ -1434,6 +1495,10 @@ main:focus {
   color: var(--ceniza);
 }
 
+.gira-miniatura {
+  display: none;
+}
+
 .gira-tapa {
   position: sticky;
   top: calc(var(--alto-encabezado) + 32px);
@@ -1449,8 +1514,32 @@ main:focus {
     grid-template-columns: 1fr;
   }
 
-  .gira-tapa {
+  .gira-tapa,
+  .solo-ancho {
     display: none;
+  }
+
+  .gira-lista > li > a {
+    grid-template-columns: 3rem minmax(0, 1fr) 64px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'anio titulo tapa'
+      'anio dato tapa';
+    column-gap: 16px;
+  }
+
+  .gira-sin-ficha {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    column-gap: 16px;
+  }
+
+  .gira-miniatura {
+    display: block;
+    grid-area: tapa;
+  }
+
+  .gira-miniatura .tapa {
+    width: 100%;
   }
 }
 
@@ -1661,6 +1750,11 @@ main:focus {
 
 .perdida p {
   color: var(--hueso-suave);
+}
+
+.perdida-volver {
+  width: fit-content;
+  margin: 96px auto 0;
 }
 
 /* ——— Corte de luz ——— */

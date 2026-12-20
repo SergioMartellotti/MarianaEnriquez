@@ -1,14 +1,12 @@
 // Obra de Mariana Enriquez. Fuentes: fichas de Anagrama, Penguin Random House, Páginas de Espuma,
 // Libros del Zorro Rojo y Wikipedia (diciembre de 2026). Las sinopsis son propias.
 //
-// tipo: novela · cuentos · nouvelle · cronica · ensayo · ilustrado
-// tapa: imagen de la editorial; si falta, el sitio dibuja una tapa tipográfica.
-// Las tapas se cargan desde los servidores de cada editorial; para la versión final conviene
-// bajarlas a /public/tapas (y pedir permiso o material de prensa a las editoriales).
+// tipo: novela · cuentos · nouvelle · cronica · ensayo · ilustrado · grafica
+// tapa: imagen en public/img/tapas/<slug>.jpg; si falta, el sitio dibuja una tapa tipográfica.
+// Bajadas de Anagrama, Penguin Random House, Open Library y Páginas de Espuma (cubiertas para
+// prensa). Antes de publicar conviene confirmar el permiso con las editoriales.
 
-const anagrama = (id) => `https://cms.anagrama-ed.es/uploads/media/portadas/${id}_portadas_big.jpeg`;
-const prh = (isbn) => `https://images.penguinrandomhouse.com/cover/${isbn}`;
-const openLibrary = (isbn) => `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg`;
+const local = (slug) => `${import.meta.env.BASE_URL}img/tapas/${slug}.jpg`;
 const fichaAnagrama = (ruta) => `https://www.anagrama-ed.es/libro/${ruta}`;
 
 export const TIPOS = {
@@ -30,7 +28,7 @@ export const libros = [
     tipo: 'ilustrado',
     editorial: 'Anagrama (Intervenciones)',
     ilustrador: 'Santiago Caruso',
-    tapa: anagrama('0001/32/thumb_31097'),
+    tapa: local('nunca-cruces-ese-umbral'),
     apaisada: true,
     paginas: 112,
     sinopsis: [
@@ -45,8 +43,9 @@ export const libros = [
     anio: 2026,
     tipo: 'ensayo',
     editorial: 'Páginas de Espuma',
-    tapa: null,
+    tapa: local('conversacion-con-la-oscuridad'),
     paginas: 272,
+    enlace: 'https://paginasdeespuma.com/libro/conversacion-con-la-oscuridad/',
     sinopsis: [
       'Un ensayo sobre el miedo y sobre su propia escritura: el gótico, el horror corporal, los fantasmas y la idea de un terror latinoamericano que nace de los traumas históricos y políticos de la región.',
       'La acompañan Lovecraft, Stephen King, Shirley Jackson y Silvina Ocampo.',
@@ -58,7 +57,7 @@ export const libros = [
     anio: 2024,
     tipo: 'cuentos',
     editorial: 'Anagrama',
-    tapa: anagrama('0001/28/thumb_27612'),
+    tapa: local('un-lugar-soleado-para-gente-sombria'),
     sinopsis: [
       'Doce cuentos de horror. Una mujer convive con los fantasmas de un barrio periférico de Buenos Aires, entre ellos el de su madre. Una periodista investiga la muerte de una chica en un hotel de Los Ángeles. Unos chicos de ojos negros persiguen a los voluntarios de un comedor.',
       'Ganó el World Fantasy Award a la mejor colección en 2025, y de sus páginas salió la serie Mis muertos tristes.',
@@ -78,7 +77,7 @@ export const libros = [
     tipo: 'grafica',
     editorial: 'Salamandra Graphic',
     ilustrador: 'Lucas Nine',
-    tapa: prh('9788419409256'),
+    tapa: local('las-cosas-que-perdimos-en-el-fuego-novela-grafica'),
     paginas: 104,
     sinopsis: [
       'Lucas Nine adapta cuatro cuentos del libro de 2016 en una novela gráfica a todo color, con fotografías reales metidas dentro del dibujo.',
@@ -94,7 +93,7 @@ export const libros = [
     tipo: 'ilustrado',
     editorial: 'Libros del Zorro Rojo',
     ilustrador: 'Dr. Alderete',
-    tapa: openLibrary('9788412340037'),
+    tapa: local('el-ano-de-la-rata'),
     paginas: 160,
     sinopsis: [
       'Una crónica a dos voces del año de la pandemia. Dr. Alderete dibujó primero y ella escribió después: casi sesenta textos breves sobre noventa imágenes en magenta, verde y negro.',
@@ -107,7 +106,7 @@ export const libros = [
     anio: 2020,
     tipo: 'cronica',
     editorial: 'Anagrama (edición de Leila Guerriero)',
-    tapa: anagrama('0001/27/thumb_26638'),
+    tapa: local('el-otro-lado'),
     sinopsis: [
       'Su periodismo reunido: perfiles de los escritores y músicos que la marcaron, de Mary Shelley y Lovecraft a Bowie, Nick Cave y los Manic Street Preachers, y textos personales sobre sus comienzos, el deseo y la decisión de no ser madre.',
     ],
@@ -119,7 +118,7 @@ export const libros = [
     anio: 2019,
     tipo: 'novela',
     editorial: 'Anagrama',
-    tapa: anagrama('0001/23/thumb_22682'),
+    tapa: local('nuestra-parte-de-noche'),
     paginas: 672,
     sinopsis: [
       'Durante la dictadura, un padre y un hijo cruzan la Argentina en auto rumbo a Misiones. Juan es médium de la Orden, una sociedad secreta que invoca a la Oscuridad para alcanzar la vida eterna, y sabe que Gaspar heredó su don.',
@@ -136,11 +135,12 @@ export const libros = [
     tipo: 'ilustrado',
     editorial: 'Páginas de Espuma',
     ilustrador: 'Helia Toledo',
-    tapa: openLibrary('9788483932698'),
+    tapa: local('ese-verano-a-oscuras'),
     paginas: 72,
     sinopsis: [
-      'El verano de 1989: calor, cortes de luz e hiperinflación. Dos amigas adolescentes se obsesionan con los asesinos en serie. Un cuento largo, en fragmentos, acompañado por los dibujos en sepia de Helia Toledo.',
+      'El verano de 1989: calor, cortes de luz e hiperinflación. Dos amigas adolescentes se obsesionan con los asesinos en serie. Un cuento largo, en fragmentos, acompañado por las ilustraciones de Helia Toledo.',
     ],
+    enlace: 'https://paginasdeespuma.com/libro/ese-verano-a-oscuras/',
   },
   {
     slug: 'la-hermana-menor',
@@ -149,7 +149,7 @@ export const libros = [
     anio: 2014,
     tipo: 'cronica',
     editorial: 'Ediciones UDP · Anagrama',
-    tapa: anagrama('0001/29/thumb_28993'),
+    tapa: local('la-hermana-menor'),
     sinopsis: [
       'Un retrato de Silvina Ocampo, la hermana menor de Victoria, la mujer de Bioy Casares, la amiga de Borges, y la autora de algunos de los cuentos más crueles de la literatura argentina.',
     ],
@@ -162,7 +162,7 @@ export const libros = [
     anio: 2013,
     tipo: 'cronica',
     editorial: 'Galerna · Anagrama',
-    tapa: anagrama('0001/26/thumb_25050'),
+    tapa: local('alguien-camina-sobre-tu-tumba'),
     sinopsis: [
       'Crónicas de sus visitas a cementerios de cuatro continentes: tumbas célebres, leyendas locales, flores de plástico y recuerdos de familia.',
     ],
@@ -186,7 +186,7 @@ export const libros = [
     anio: 2016,
     tipo: 'cuentos',
     editorial: 'Anagrama',
-    tapa: anagrama('0001/15/thumb_14220'),
+    tapa: local('las-cosas-que-perdimos-en-el-fuego'),
     sinopsis: [
       'Doce cuentos en los que el horror sale de la vida diaria: un chico que duerme en la calle en Constitución, una casa que se traga a una nena, un río negro de basura que devuelve lo que le tiraron, mujeres que se prenden fuego.',
       'Es el libro que la hizo conocida en el mundo.',
@@ -217,7 +217,7 @@ export const libros = [
     anio: 2009,
     tipo: 'cuentos',
     editorial: 'Emecé · Anagrama',
-    tapa: anagrama('0001/27/thumb_26453'),
+    tapa: local('los-peligros-de-fumar-en-la-cama'),
     sinopsis: [
       'Su primer libro de cuentos: una angelita desenterrada que sigue a la narradora, chicas que juegan a la ouija con los desaparecidos, un carrito que trae la mala suerte a un barrio entero.',
       'En inglés fue finalista del International Booker en 2021, y dos de sus cuentos son la base de la película La virgen de la tosquera.',
@@ -239,7 +239,7 @@ export const libros = [
     anio: 2004,
     tipo: 'novela',
     editorial: 'Emecé · Anagrama',
-    tapa: anagrama('0001/29/thumb_28992'),
+    tapa: local('como-desaparecer-completamente'),
     sinopsis: [
       'Matías tiene dieciséis años y vive en un suburbio después de la crisis. Su hermano se fue a Barcelona y le dejó unos diarios llenos de Kurt Cobain, Nick Cave y Suede. Un paquete de cocaína le abre una salida que lo hunde todavía más.',
     ],
@@ -251,7 +251,7 @@ export const libros = [
     anio: 1995,
     tipo: 'novela',
     editorial: 'Espasa Calpe · Anagrama',
-    tapa: anagrama('0001/26/thumb_25884'),
+    tapa: local('bajar-es-lo-peor'),
     sinopsis: [
       'Su primera novela, escrita a los diecinueve años. Facundo, Narval y Carolina en el Buenos Aires nocturno de los noventa: drogas, pesadillas y un amor que se parece a una condena.',
       'Tiene algo de historia de vampiros, aunque no aparezca ninguno. Estuvo años sin reeditarse y se volvió un libro de culto.',

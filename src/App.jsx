@@ -21,20 +21,6 @@ const vistas = {
   contacto: Contacto,
 };
 
-// Filtros SVG que usa la hoja de estilos: «gastado» le saca puntitos de tinta al logotipo,
-// como un estampado de remera lavado muchas veces.
-function Filtros() {
-  return (
-    <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: 'absolute' }}>
-      <filter id="gastado" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11" result="ruido" />
-        <feColorMatrix in="ruido" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -10 7.4" result="huecos" />
-        <feComposite in="SourceGraphic" in2="huecos" operator="in" />
-      </filter>
-    </svg>
-  );
-}
-
 export default function App() {
   const { pagina, sub } = useRuta();
   const libro = pagina === 'libros' && sub ? libroPorSlug(sub) : null;
@@ -68,7 +54,6 @@ export default function App() {
       </main>
       <Pie />
       {aOscuras && <CorteDeLuz cerrar={cerrarLuz} />}
-      <Filtros />
     </>
   );
 }

@@ -8,23 +8,34 @@ export const paginas = [
   { id: 'contacto', nombre: 'Contacto' },
 ];
 
-// Fotos con licencia libre de Wikimedia Commons. Las licencias CC BY y CC BY-SA piden nombrar
-// al autor y la licencia: eso está en el pie del sitio (ver `creditos`).
-// Se cargan directo desde Wikimedia; para la versión final conviene bajarlas a /public.
-const commons = (archivo, ancho) =>
-  `https://upload.wikimedia.org/wikipedia/commons/thumb/${archivo}/${ancho}px-${archivo.split('/').pop()}`;
+// Lo que muestra el inicio, que es un adelanto: el resto está en la página de cada tema.
+export const inicio = {
+  destacado: 'nunca-cruces-ese-umbral',
+  estante: [
+    'un-lugar-soleado-para-gente-sombria',
+    'nuestra-parte-de-noche',
+    'las-cosas-que-perdimos-en-el-fuego',
+    'los-peligros-de-fumar-en-la-cama',
+  ],
+  ilustrado: 'el-ano-de-la-rata',
+};
+
+// Fotos con licencia libre de Wikimedia Commons, bajadas a public/img/fotos. Las licencias
+// CC BY y CC BY-SA piden nombrar al autor y la licencia: eso está en el pie (ver `creditos`).
+const foto = (archivo) => `${import.meta.env.BASE_URL}img/fotos/${archivo}`;
 
 export const fotos = {
-  feria: {
-    src: commons('e/e5/Mariana_Enr%C3%ADquez_en_la_Feria_Internacional_del_Libro_de_Buenos_Aires.jpg', 1280),
-    alt: 'Mariana Enriquez sonríe con los labios pintados de rojo, sobre fondo oscuro.',
-    autor: 'Ministerio de Cultura de la Nación',
-    licencia: 'CC BY-SA 2.0',
-    pagina: 'https://commons.wikimedia.org/wiki/File:Mariana_Enr%C3%ADquez_en_la_Feria_Internacional_del_Libro_de_Buenos_Aires.jpg',
-    lugar: 'Feria Internacional del Libro de Buenos Aires, 2022',
+  // Recortada (solo ella) y con el fondo lila del teatro pasado a negro, para la fotocopia.
+  montevideo: {
+    src: foto('mariana-montevideo-2024.jpg'),
+    alt: 'Mariana Enriquez mira a cámara, con el pelo gris y los labios pintados de rojo.',
+    autor: 'Pablo La Rosa, Intendencia de Montevideo',
+    licencia: 'CC BY-SA 4.0',
+    pagina: 'https://commons.wikimedia.org/wiki/File:Declaracion_de_Visitante_Ilustre_de_Montevideo_a_Mariana_Enriquez_-_20240916dicimouyplr0246-202.jpg',
+    lugar: 'Teatro Solís, Montevideo, 2024',
   },
   calaveras: {
-    src: commons('9/90/Mariana_Enriquez_2011.jpg', 960),
+    src: foto('mariana-2011.jpg'),
     alt: 'Mariana Enriquez en 2011, con un pañuelo estampado con calaveras.',
     autor: 'Víctor Santa María',
     licencia: 'CC BY 2.0',
@@ -32,7 +43,7 @@ export const fotos = {
     lugar: '2011',
   },
   pensativa: {
-    src: 'https://upload.wikimedia.org/wikipedia/commons/0/0c/Mariana_Enr%C3%ADquez_%282019%29.jpg',
+    src: foto('mariana-praga-2019.jpg'),
     alt: 'Mariana Enriquez con la mano en el mentón, en una charla de 2019.',
     autor: 'Jindřich Nosek (NoJin)',
     licencia: 'CC BY-SA 4.0',
@@ -41,7 +52,24 @@ export const fotos = {
   },
 };
 
-export const creditos = Object.values(fotos);
+// Solo las que se ven hoy en el sitio. Si vuelve la de Montevideo, hay que sumarla acá.
+export const creditos = [fotos.calaveras, fotos.pensativa];
+
+// Retratos de puntos (ver RetratoPuntos.jsx). Salen de las imágenes que mandó el cliente; cada
+// archivo guarda la luz clara arriba y la roja abajo, y el navegador los vuelve a hacer puntos.
+// Falta saber quién sacó las dos fotos originales y pedir permiso antes de publicarlas.
+const puntos = (archivo) => `${import.meta.env.BASE_URL}img/puntos/${archivo}`;
+
+export const retratos = {
+  pentagrama: {
+    mapa: puntos('pentagrama.webp'),
+    alt: 'Retrato de puntos de Mariana Enriquez: mira de frente, seria, con un pentagrama colgado del cuello y dos paneles rojos detrás.',
+  },
+  rulos: {
+    mapa: puntos('rulos.webp'),
+    alt: 'Retrato de puntos de Mariana Enriquez con el pelo enrulado y suelto, el mentón levantado y una cadena al cuello.',
+  },
+};
 
 // Cita de prensa: una sola, corta, con fuente. Hay más en las fichas de Anagrama.
 export const cita = {

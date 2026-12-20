@@ -8,27 +8,48 @@ Para verlo: `npm run dev` dentro de la carpeta (o la configuración `mariana-enr
 Dos cosas que le gustan a ella: **Slayer** y las **ediciones ilustradas** de sus libros. El sitio es una **remera de banda
 de thrash** fotocopiada para un **fanzine**, la escena punk en la que ella se formó en La Plata.
 
-- **Logotipo propio** (`src/componentes/Logotipo.jsx`): letras angulosas dibujadas en SVG con dos cuchillas que salen
-  de la M y de la Z, como los logos de thrash de los ochenta. No copia el de Slayer: solo toma el género. Detrás lleva
-  una copia roja corrida (impresión serigráfica mal registrada) y un filtro que le saca tinta como a una remera lavada.
-- **Retrato en fotocopia** (`src/componentes/Xerox.jsx`): la foto se procesa en el navegador. Pasa a blanco y negro con
-  tramado de puntos (Atkinson), como un fanzine. Solo el **rojo de su labial** sobrevive a la fotocopia. Es su rasgo
-  más reconocible y de ahí sale el único color de acento del sitio.
-- **Portada como remera:** el nombre arriba, la cara debajo y el texto al pie. Al cargar, el nombre se estampa y el
-  retrato entra como en el vidrio de la fotocopiadora, con la luz del escáner bajando. Es la única animación que no
-  dispara la persona, y no corre si el sistema tiene activado «reducir movimiento».
+- **El nombre en fraktur** (UnifrakturMaguntia): la letra gótica de las remeras de metal, en la portada, el encabezado,
+  el pie y el favicon. Reemplazó a un logotipo dibujado a mano (con cuchillas, estilo thrash) que no gustó; ese
+  componente quedó en el historial de git (`src/componentes/Logotipo.jsx`). La otra opción que se probó fue Bodoni Moda
+  itálica, más literaria; se cambia en `--nombre`, en `src/styles.css`.
+- **Retratos de puntos** (`src/componentes/RetratoPuntos.jsx`): salen de las imágenes puntillistas que mandó el cliente.
+  El del pentagrama está en la portada y el de los rulos, al lado de la cita. No son una imagen: son decenas de miles de
+  **puntos sueltos**, cada uno con su lugar.
+  - Al pasar el puntero, los puntos se empujan, **chocan entre sí** (se pasan la velocidad, como bolas de billar) y
+    vuelven a su lugar en unos tres segundos. Un clic o un toque abre un hueco. En el celular funciona con el dedo y no
+    traba el desplazamiento.
+  - Al cargar, la luz de la fotocopiadora baja y los puntos van cayendo detrás.
+  - Detrás de ella no pasa nada. Se probaron una silueta que cruzaba y un demonio que se asomaba: no gustaron.
+  - Con «reducir movimiento» quedan quietos.
+  - El cálculo está en `src/puntos/simulacion.js` (solo mueve los puntos despiertos) y la conversión de imagen a puntos,
+    en `src/puntos/muestreo.js`. Cada archivo de `public/img/puntos/` guarda la luz clara en la mitad de arriba y la
+    roja en la de abajo; de las imágenes originales se sacaron los textos y la barra del programa que las hizo.
+- **Presencias** (`src/componentes/Presencia.jsx`, dibujos en `src/puntos/figuras.js`): siluetas chicas, de los mismos
+  puntos, posadas en el borde de los contenedores. Tienen que **inquietar, no dar ternura**: cuerpos flacos y demasiado
+  largos, cabeza chica, casi todo a oscuras y la luz solo en la cara y en las manos.
+  - No llegan: de a poco se nota que estaban ahí, sin mostrar la cara. Cuando el puntero se acerca (o cada tanto, solas)
+    de golpe ya están mirando. Al tocarlas se les abre la cara un instante y se hacen ceniza. **No dicen de dónde
+    vienen**: ese texto se sacó a pedido. Vuelven si se sale de ahí y pasan veinte segundos.
+  - Son adorno: no las leen los lectores de pantalla ni tapan enlaces.
+  - Para sumar una: `<Presencia tipo="perro" x={80} />` dentro de un elemento con la clase `con-presencia`.
+    Tipos: `sentada`, `asomada`, `perro`, `arqueada`, `parado`, `tres`. Cada una se dibuja en tres posturas: `quieta`,
+    `mira` y `grita`.
+- **Fotos de la biografía en fotocopia** (`src/componentes/Xerox.jsx`): se procesan en el navegador, en blanco y negro
+  con tramado de Atkinson, como un fanzine.
+- **Portada como remera:** el nombre arriba, la cara debajo y el texto al pie. En pantallas apaisadas el nombre va en un
+  renglón, para que entren la cara entera y el pentagrama.
 
 | Color | Uso |
 | --- | --- |
 | Tinta `#000` | fondo: la remera negra |
-| Hueso `#ece6da` | texto y logotipo, como la tinta de serigrafía blanca |
-| Labial `#d0142c` | único acento: sombra del logotipo, años de premios, foco del teclado, comillas de la cita |
+| Hueso `#ece6da` | texto y nombre, como la tinta de serigrafía blanca |
+| Labial `#d0142c` | único acento: paneles de los retratos, años de premios, foco del teclado, comillas de la cita |
 | Sangre `#92101f` | rojo oscuro para superficies |
 | Papel `#d3cfc6` y tóner `#0d0c0b` | la biografía, impresa como hoja de fanzine con grano y bordes manchados |
 
-- Tipografía: **Grenze Gotisch** (gótica para títulos, la letra de las portadas de metal) y **Grenze** para el texto, de la
-  misma familia, legible en párrafos largos.
-- Distinto de los otros sitios de `webs/`: es el único negro, con gótica, logotipo dibujado y fotos procesadas.
+- Tipografía: **UnifrakturMaguntia** para el nombre, **Grenze Gotisch** (gótica más legible) para los títulos y
+  **Grenze** para el texto, de la misma familia, legible en párrafos largos.
+- Distinto de los otros sitios de `webs/`: es el único negro, con gótica y fotos procesadas.
 
 ## Las ediciones ilustradas
 
@@ -38,14 +59,18 @@ sobre la imagen** (agrupamiento de colores, de mayor a menor superficie), y la t
 - Santiago Caruso, *Nunca cruces ese umbral* (2026): madera, hierro y el amarillo del título.
 - Lucas Nine, *Las cosas que perdimos en el fuego. Novela gráfica* (2024): hollín, óxido y rojo de brasa.
 - Dr. Alderete, *El año de la rata* (2021): magenta, verde y negro.
-- Helia Toledo, *Ese verano a oscuras* (2019): sepia.
+- Helia Toledo, *Ese verano a oscuras* (2019): tonos tierra.
 
 ## Referencias a su obra en el sitio
 
 - **«Corte de luz»** (botón del encabezado): apaga la página y deja una linterna que sigue el cursor, por los apagones
-  del verano del 89 de *Ese verano a oscuras*. Se cierra con «Que vuelva la luz» o Escape.
+  del verano del 89 de *Ese verano a oscuras*. El sitio no lo explica, a pedido. Se cierra con «Que vuelva la luz» o Escape.
 - El botón de la portada que baja a los libros dice **«Bajar es lo peor»**, el título de su primera novela.
-- La página que no existe (404) se llama **«Esta página se perdió»**, por *Chicos que vuelven*.
+- La página que no existe (404) se llama **«Esta página se perdió»**, por *Chicos que vuelven*. Tampoco lo
+  nombra, a pedido.
+- **Las presencias** salen de sus cuentos, sin decirlo: la que está sentada y sin un brazo, de «La casa de Adela»; los
+  dedos sobre el tráiler, de *Mis muertos tristes*; el perro, de «La virgen de la tosquera»; los parados, de *Chicos que
+  vuelven*. En las fichas, ver `presencias` en `src/paginas/Libro.jsx`.
 - Los textos nombran a sus personajes y cuentos: Juan y Gaspar (*Nuestra parte de noche*), Ema y Julie
   (*Mis muertos tristes*), «La casa de Adela».
 
@@ -58,9 +83,10 @@ sobre la imagen** (agrupamiento de colores, de mayor a menor superficie), y la t
 
 ## Páginas
 
-1. **Inicio:** portada, libros (destacado + estante con filtros), adaptaciones, ilustrados, biografía corta, premios,
-   cita y contacto.
-2. **Libros:** toda la obra por año, como el dorso de una remera de gira. Al pasar por un título se ve su tapa al lado.
+1. **Inicio:** un pantallazo. De cada tema muestra una sola cosa y un botón a su página: un libro destacado y cuatro
+   tapas, la serie con su tráiler, un ilustrador, dos párrafos de biografía, tres premios, la cita y el contacto.
+2. **Libros:** toda la obra por año, como el dorso de una remera de gira. Al pasar por un título se ve su tapa al lado;
+   en el celular, cada renglón lleva su tapa chica.
    Abajo, las ediciones en inglés traducidas por Megan McDowell.
 3. **Ficha de cada libro:** tapa, sinopsis propia, cuentos, ficha (editorial, ilustrador, páginas, edición en inglés,
    premios, adaptación), enlace a la editorial y anterior/siguiente.
@@ -71,28 +97,36 @@ sobre la imagen** (agrupamiento de colores, de mayor a menor superficie), y la t
 ## Dónde se cambia cada cosa
 
 - `src/datos/libros.js`: libros, sinopsis, cuentos, tapas y premios por libro.
-- `src/datos/obra-ajena.js`: adaptaciones, ilustradores (con sus paletas) y premios.
-- `src/datos/sitio.js`: menú, fotos con sus créditos, cita y contacto.
+- `src/datos/obra-ajena.js`: adaptaciones, ilustradores (con sus paletas) y premios (los que llevan `principal` van al
+  inicio).
+- `src/datos/sitio.js`: qué libros y qué ilustrador se ven en el inicio (`inicio`), menú, fotos con sus créditos, retratos de puntos, cita y contacto.
 - `src/paginas/Biografia.jsx`: el texto de la biografía larga.
 
-## Imágenes (hoy se cargan desde afuera)
+## Imágenes (en `public/img/`)
 
-Ninguna imagen está en el proyecto todavía: se cargan desde su origen.
+- **Fotos de Mariana** (`fotos/`): Wikimedia Commons, con licencias libres y crédito en el pie.
+  - `mariana-2011.jpg` (biografía corta): Víctor Santa María, CC BY 2.0.
+  - `mariana-praga-2019.jpg` (biografía larga): Jindřich Nosek, CC BY-SA 4.0.
+  - Sin uso hoy, de las pruebas de portada: `mariana-montevideo-2024.jpg` (Pablo La Rosa, Intendencia de Montevideo,
+    CC BY-SA 4.0; si vuelve, hay que sumarla a `creditos`), `mariana-pentagrama.jpg`, `mariana-la-nacion-2020.jpg`,
+    `mariana-malla.jpg` y `mariana-rulos.jpg`.
+- **Retratos de puntos** (`puntos/`): hechos por el cliente sobre dos fotos de las que falta el crédito y el permiso.
+- **Tapas** (`tapas/<slug del libro>.jpg`): de Anagrama, Penguin Random House, Open Library y las cubiertas para prensa
+  de Páginas de Espuma. Para cambiar una, se reemplaza el archivo con el mismo nombre.
+- **Tráiler:** la imagen sigue saliendo de YouTube, igual que el video.
 
-- **Fotos de Mariana:** Wikimedia Commons, con licencias libres y crédito en el pie
-  (Ministerio de Cultura de la Nación, CC BY-SA 2.0; Víctor Santa María, CC BY 2.0; Jindřich Nosek, CC BY-SA 4.0).
-- **Tapas:** Anagrama (`cms.anagrama-ed.es`), Penguin Random House y Open Library.
-- **Tráiler:** imagen de YouTube.
-
-Para publicar conviene bajarlas a `public/img/`. Si una tapa no carga, el sitio dibuja una tapa tipográfica en su lugar
-(hoy pasa con *Conversación con la oscuridad*, *Éste es el mar* y *Chicos que vuelven*, que no tienen tapa cargada).
+Si una tapa falta, el sitio dibuja una tapa tipográfica en su lugar (hoy, *Éste es el mar* y *Chicos que vuelven*).
+En la página de autora de Páginas de Espuma hay un retrato profesional de 2023 (Sebastián Freire); no tiene licencia
+libre, pero se podría pedir para la portada.
 
 ## Falta de Mariana (o de su agencia)
 
 - Correo de la agencia literaria y de prensa (`sitio.js`; mientras falte, el sitio muestra el aviso).
 - Dominio (si va a GitHub Pages, la base ya está en `vite.config.js`).
 - Permiso para usar las tapas e ilustraciones, y fotos propias en alta con crédito.
-- Tapas de *Conversación con la oscuridad*, *Éste es el mar* y *Chicos que vuelven*.
+- Quién sacó las fotos del pentagrama y de los rulos, y permiso para usarlas (la del pentagrama parece de la misma sesión
+  que la tapa de *La Nación* de enero de 2020).
+- Tapas de *Éste es el mar* y *Chicos que vuelven*.
 - Índice completo de *Un lugar soleado para gente sombría* y *Los peligros de fumar en la cama* (hoy figuran algunos
   cuentos).
 - Director de la película *Bajar es lo peor* (2002), que no pude confirmar.

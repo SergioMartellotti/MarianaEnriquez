@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import Logotipo from './Logotipo.jsx';
 import { creditos, paginas } from '../datos/sitio.js';
 import { enlace } from '../ruta.js';
+import Presencia from './Presencia.jsx';
 
 export function Encabezado({ actual, aOscuras, alternarLuz }) {
   const [abierto, setAbierto] = useState(false);
@@ -10,8 +10,8 @@ export function Encabezado({ actual, aOscuras, alternarLuz }) {
 
   return (
     <header className={`encabezado ${abierto ? 'menu-abierto' : ''}`}>
-      <a className="encabezado-marca" href={enlace('')} aria-label="Mariana Enriquez, inicio">
-        <Logotipo variante="linea" titulo="" />
+      <a className="encabezado-marca marca" href={enlace('')} aria-label="Mariana Enriquez, inicio">
+        Mariana Enriquez
       </a>
       <button
         type="button"
@@ -42,10 +42,13 @@ export function Encabezado({ actual, aOscuras, alternarLuz }) {
 
 export function Pie() {
   return (
-    <footer className="pie">
-      <div className="pie-marca">
-        <Logotipo variante="completo" titulo="Mariana Enriquez" />
-      </div>
+    <footer className="pie con-presencia">
+      <Presencia tipo="parado" x={86} />
+      <p className="pie-marca marca">
+        Mariana
+        <br />
+        Enriquez
+      </p>
       <nav className="pie-menu" aria-label="Secundario">
         <ul>
           <li><a href={enlace('')}>Inicio</a></li>
@@ -64,7 +67,7 @@ export function Pie() {
           ))}{' '}
           En el sitio están pasadas a fotocopia.
         </p>
-        <p>Tapas e ilustraciones: de sus editoriales y artistas. Logotipo dibujado para este sitio.</p>
+        <p>Tapas e ilustraciones: de sus editoriales y artistas.</p>
       </div>
     </footer>
   );

@@ -1,11 +1,13 @@
 import { useState } from 'react';
+import Presencia from '../componentes/Presencia.jsx';
 import Tapa from '../componentes/Tapa.jsx';
 import { TIPOS, libros, otrosTitulos, porAnio } from '../datos/libros.js';
 import { enlace } from '../ruta.js';
 import { FILTROS, Filtros } from './Secciones.jsx';
 
 // Obra completa armada como la espalda de una remera de gira: en vez de ciudades y fechas,
-// los libros y sus años. A la derecha queda fija la tapa del título que se señala.
+// los libros y sus años. A la derecha queda fija la tapa del título que se señala; en pantallas
+// angostas, donde no se puede señalar, cada renglón lleva su tapa chica.
 export default function Obra() {
   const [filtro, setFiltro] = useState('todos');
   const [senalado, setSenalado] = useState(porAnio[0].slug);
@@ -25,7 +27,8 @@ export default function Obra() {
       <header className="pagina-cabeza">
         <h1>Libros</h1>
         <p>
-          Toda la obra, de la más nueva a la primera. Señalá un título para ver la tapa; entrá para leer de qué se trata.
+          Toda la obra, de la más nueva a la primera.{' '}
+          <span className="solo-ancho">Señalá un título para ver la tapa; entrá para leer de qué se trata.</span>
         </p>
         <Filtros elegido={filtro} elegir={setFiltro} />
       </header>
@@ -46,6 +49,11 @@ export default function Obra() {
                   <span className="gira-dato">
                     {TIPOS[l.tipo].singular}. {l.editorial}.
                   </span>
+                  {l.tapa && (
+                    <span className="gira-miniatura" aria-hidden="true">
+                      <Tapa libro={l} />
+                    </span>
+                  )}
                 </a>
               ) : (
                 <span className="gira-sin-ficha">
@@ -62,6 +70,7 @@ export default function Obra() {
         {actual && (
           <aside className="gira-tapa" aria-hidden="true">
             <Tapa key={actual.slug} libro={actual} carga="eager" />
+            <Presencia tipo="asomada" x={62} sobreClaro />
           </aside>
         )}
       </div>

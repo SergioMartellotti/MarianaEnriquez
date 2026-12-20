@@ -35,7 +35,7 @@ export default function CorteDeLuz({ cerrar }) {
     <>
       <div ref={capa} className="corte-de-luz" aria-hidden="true" />
       <div className="corte-aviso" role="status">
-        <p>Se cortó la luz, como en el verano del 89 de «Ese verano a oscuras». Mové el cursor para alumbrar.</p>
+        <p>Se cortó la luz. Mové el cursor para alumbrar.</p>
         <button type="button" onClick={cerrar}>Que vuelva la luz</button>
       </div>
     </>
