@@ -55,23 +55,23 @@ export function PaginaAdaptaciones() {
         <p>Sus cuentos en Netflix y en el cine.</p>
       </header>
 
-      <article className="serie" aria-labelledby="serie-titulo">
+      <article className="serie serie-completa" aria-labelledby="serie-titulo">
         <Trailer id={serie.youtube} titulo={serie.titulo} />
         <div className="serie-texto">
           <p className="serie-donde">Serie de {serie.direccion} en {serie.donde}</p>
           <h3 id="serie-titulo">{serie.titulo}</h3>
           <p className="serie-sinopsis">{serie.sinopsis}</p>
-          <Ficha
-            filas={[
-              ['Formato', serie.formato],
-              ['Estreno', serie.estreno],
-              ['Guion', serie.guion],
-              ['Con', serie.elenco.join(', ')],
-              ['Basada en', <>{listaCuentos(serie.basada)}, de <a href={enlace(`libros/${serie.libro}`)}>Un lugar soleado para gente sombría</a> y <a href={enlace('libros/los-peligros-de-fumar-en-la-cama')}>Los peligros de fumar en la cama</a></>],
-            ]}
-          />
           <a className="boton" href={serie.enlace}>Ver en Netflix</a>
         </div>
+        <Ficha
+          filas={[
+            ['Formato', serie.formato],
+            ['Estreno', serie.estreno],
+            ['Guion', serie.guion],
+            ['Con', serie.elenco.join(', ')],
+            ['Basada en', <>{listaCuentos(serie.basada)}, de <a href={enlace(`libros/${serie.libro}`)}>Un lugar soleado para gente sombría</a> y <a href={enlace('libros/los-peligros-de-fumar-en-la-cama')}>Los peligros de fumar en la cama</a></>],
+          ]}
+        />
       </article>
 
       <ul className="peliculas">
