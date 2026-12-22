@@ -79,8 +79,15 @@ export const cita = {
   autor: 'Dave Eggers',
 };
 
-// Falta el dato real: correo de la agencia literaria y de prensa.
+// La agencia sale de fuentes públicas: la entrevista a Casanovas & Lynch en Los Angeles Review of
+// Books (2020) y los créditos de derechos de sus ediciones extranjeras. PROVISORIO: confirmarla con
+// ella y pedir los correos de la agencia y de prensa.
 export const contacto = {
-  agencia: null,
+  agencia: {
+    nombre: 'Casanovas & Lynch',
+    lugar: 'Barcelona',
+    web: 'https://www.casanovaslynch.com/',
+    correo: null,
+  },
   prensa: null,
 };

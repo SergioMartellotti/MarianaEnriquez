@@ -21,6 +21,8 @@ de thrash** fotocopiada para un **fanzine**, la escena punk en la que ella se fo
   - Al cargar, la luz de la fotocopiadora baja y los puntos van cayendo detrás.
   - Detrás de ella no pasa nada. Se probaron una silueta que cruzaba y un demonio que se asomaba: no gustaron.
   - Con «reducir movimiento» quedan quietos.
+  - Cada retrato baja su mapa y siembra sus puntos recién cuando se acerca a la pantalla: el de la cita no le suma
+    peso ni trabajo a la carga del inicio.
   - El cálculo está en `src/puntos/simulacion.js` (solo mueve los puntos despiertos) y la conversión de imagen a puntos,
     en `src/puntos/muestreo.js`. Cada archivo de `public/img/puntos/` guarda la luz clara en la mitad de arriba y la
     roja en la de abajo; de las imágenes originales se sacaron los textos y la barra del programa que las hizo.
@@ -32,6 +34,10 @@ de thrash** fotocopiada para un **fanzine**, la escena punk en la que ella se fo
     pantalla y vuelven a posarse al rato. En «Corte de luz» van tres hacia la linterna. En las
     tapas van al costado (`costado`), para no tapar el nombre. Están en *El año de la rata*,
     *Un lugar soleado para gente sombría* y el pie.
+  - **Vuelan sobre la página, no sobre la pantalla:** si se desplaza la página mientras una se va o vuelve, la polilla
+    se va con ella, como si anduviera por el cuarto (capa `.cielo-pagina`, del alto de la página). Antes quedaban
+    quietas en la pantalla y parecían pegadas al vidrio. La única excepción son las del «Corte de luz» mientras siguen
+    a la linterna, que está en la pantalla. Cuando vuelve la luz, se van por la página como las demás.
   - **Velas** (`velas.js`): rojas y chorreadas, como las de los altares de la ruta. Se apagan con un hilo de humo y más
     tarde se prenden solas. Están junto a la cita del inicio, *La virgen de la tosquera*, dos libros de cuentos y la
     página perdida.
@@ -48,8 +54,9 @@ de thrash** fotocopiada para un **fanzine**, la escena punk en la que ella se fo
 | Tinta `#000` | fondo: la remera negra |
 | Hueso `#ece6da` | texto y nombre, como la tinta de serigrafía blanca |
 | Labial `#d0142c` | único acento: paneles de los retratos, años de premios, foco del teclado, comillas de la cita |
+| Labial vivo `#ef2b43` | el mismo rojo para la letra chica (los rótulos sobre los títulos): el labial no llega al contraste mínimo sobre negro |
 | Sangre `#92101f` | rojo oscuro para superficies |
-| Papel `#d3cfc6` y tóner `#0d0c0b` | la biografía, impresa como hoja de fanzine con grano y bordes manchados |
+| Papel `#d3cfc6` y tóner `#0d0c0b` | la biografía, impresa como hoja de fanzine con grano y bordes manchados, y las tapas tipográficas |
 
 - Tipografía: **UnifrakturMaguntia** para el nombre, **Grenze Gotisch** (gótica más legible) para los títulos y
   **Grenze** para el texto, de la misma familia, legible en párrafos largos.
@@ -79,7 +86,8 @@ sobre la imagen** (agrupamiento de colores, de mayor a menor superficie), y la t
 
 ## Qué se tomó de cada referencia
 
-- **Stephen King:** la tapa nítida sobre la misma tapa desenfocada de fondo (libro destacado y fichas), la lista completa
+- **Stephen King:** la tapa nítida sobre la misma tapa desenfocada de fondo (libro destacado y fichas; en el destacado
+  la luz queda detrás de la tapa y el lado del texto es negro, porque las tapas claras lo enturbiaban), la lista completa
   de obras con filtros por tipo y un apartado propio para su universo (acá, los ilustrados y las adaptaciones).
 - **Adam Nevill:** las tapas como protagonistas y una cita de prensa breve. Del rojo oscuro sale el tono sangre.
 - **Paul Tremblay:** el retrato en blanco y negro con presencia en la portada.
@@ -118,26 +126,49 @@ sobre la imagen** (agrupamiento de colores, de mayor a menor superficie), y la t
     pie.
   - `mariana-praga-2019.jpg` (biografía larga): Jindřich Nosek, CC BY-SA 4.0.
   - Sin uso hoy, de las pruebas de portada: `mariana-montevideo-2024.jpg` (Pablo La Rosa, Intendencia de Montevideo,
-    CC BY-SA 4.0; si vuelve, hay que sumarla a `creditos`), `mariana-pentagrama.jpg`, `mariana-la-nacion-2020.jpg`,
-    `mariana-malla.jpg` y `mariana-rulos.jpg`.
+    CC BY-SA 4.0; si vuelve, hay que sumarla a `creditos`).
+  - Las cuatro fotos que mandó el cliente para las pruebas de portada (`mariana-pentagrama.jpg`,
+    `mariana-la-nacion-2020.jpg`, `mariana-malla.jpg` y `mariana-rulos.jpg`) pasaron a `material/fotos/`. Así no se
+    publican: no se usaban y no tenemos el permiso. Los retratos de puntos salen de dos de ellas.
 - **Retratos de puntos** (`puntos/`): hechos por el cliente sobre dos fotos de las que falta el crédito y el permiso.
 - **Tapas** (`tapas/<slug del libro>.jpg`): de Anagrama, Penguin Random House, Open Library y las cubiertas para prensa
   de Páginas de Espuma. Para cambiar una, se reemplaza el archivo con el mismo nombre.
 - **Tráiler:** la imagen sigue saliendo de YouTube, igual que el video.
 
-Si una tapa falta, el sitio dibuja una tapa tipográfica en su lugar (hoy, *Éste es el mar* y *Chicos que vuelven*).
+Si una tapa falta, el sitio dibuja una tapa tipográfica en su lugar (hoy, *Éste es el mar* y *Chicos que vuelven*):
+una tapa fotocopiada, con el papel, el grano y el tóner del fanzine, el nombre en fraktur y la editorial en rojo sangre.
+Antes era un recuadro negro y parecía un hueco.
+
+- **Para compartir** (`public/compartir.png`, 1200 × 630): la portada apaisada, con el nombre y el retrato del
+  pentagrama hecho con el mismo muestreo de puntos. Es lo que muestran WhatsApp y las redes al pasar el link. El
+  ícono del celular (`public/icono.png`) es la M del favicon. Los dos salen de `material/compartir.py` (no se sube).
 En la página de autora de Páginas de Espuma hay un retrato profesional de 2023 (Sebastián Freire); no tiene licencia
 libre, pero se podría pedir para la portada.
 
 ## Falta de Mariana (o de su agencia)
 
-- Correo de la agencia literaria y de prensa (`sitio.js`; mientras falte, el sitio muestra el aviso).
-- Dominio (si va a GitHub Pages, la base ya está en `vite.config.js`).
+- Confirmar la agencia: el sitio pone Casanovas & Lynch (Barcelona), que sale de fuentes públicas (Los Angeles Review
+  of Books, 2020, y créditos de sus ediciones extranjeras). Faltan los correos de la agencia y de prensa (`sitio.js`;
+  mientras falte el de prensa, el sitio muestra el aviso).
+- Dominio. Con dominio propio hay que cambiar la dirección en `index.html` (canonical, `og:url`, `og:image` y los
+  datos para buscadores) y la base en `vite.config.js`.
 - Permiso para usar las tapas e ilustraciones, y fotos propias en alta con crédito.
 - Quién sacó las fotos del pentagrama y de los rulos, y permiso para usarlas (la del pentagrama parece de la misma sesión
   que la tapa de *La Nación* de enero de 2020).
 - Tapas de *Éste es el mar* y *Chicos que vuelven*.
 - Índice completo de *Un lugar soleado para gente sombría* y *Los peligros de fumar en la cama* (hoy figuran algunos
   cuentos).
-- Director de la película *Bajar es lo peor* (2002), que no pude confirmar.
+- Director de la película *Bajar es lo peor* (2002), que no pude confirmar (la Mostra de São Paulo acredita a Mariano
+  Galperín como guionista y productor).
 - Si quiere, más citas de prensa y presentaciones próximas.
+
+## Revisión de diciembre de 2026
+
+- Datos confirmados: World Fantasy Award 2025, José Donoso 2024, Konex de Platino 2024 (cuento, 2019–2023), más de
+  treinta idiomas y la mudanza a Launceston, Tasmania, en 2025.
+- Accesibilidad: un solo h1 por página y títulos sin saltos (en Adaptaciones, Ilustrados y Contacto los títulos
+  internos pasaron a h2), contraste mínimo en todos los textos, foco visible y nada que se salga de pantalla de 360 px
+  a 1920 px.
+- Para compartir y buscadores: imagen para compartir, `og:url`, `twitter:card`, canonical, ícono para la pantalla
+  de inicio del celular, datos de persona (JSON-LD) y un aviso para quien navega sin JavaScript.
+- Las editoriales de las reediciones se leen «Emecé y Anagrama» en vez de «Emecé · Anagrama».

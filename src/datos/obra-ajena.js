@@ -44,7 +44,7 @@ export const adaptaciones = [
     formato: 'Largometraje',
     donde: 'Cine',
     estreno: 'Estrenada en la Argentina en 2002.',
-    basada: ['Bajar es lo peor (novela)'],
+    novela: true, // sale de la novela entera, no de cuentos
     sinopsis: 'La versión de cine de su primera novela, siete años después de publicada.',
     libro: 'bajar-es-lo-peor',
   },

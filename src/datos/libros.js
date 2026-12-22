@@ -148,7 +148,7 @@ export const libros = [
     subtitulo: 'Un retrato de Silvina Ocampo',
     anio: 2014,
     tipo: 'cronica',
-    editorial: 'Ediciones UDP · Anagrama',
+    editorial: 'Ediciones UDP y Anagrama',
     tapa: local('la-hermana-menor'),
     sinopsis: [
       'Un retrato de Silvina Ocampo, la hermana menor de Victoria, la mujer de Bioy Casares, la amiga de Borges, y la autora de algunos de los cuentos más crueles de la literatura argentina.',
@@ -161,7 +161,7 @@ export const libros = [
     subtitulo: 'Mis viajes a cementerios',
     anio: 2013,
     tipo: 'cronica',
-    editorial: 'Galerna · Anagrama',
+    editorial: 'Galerna y Anagrama',
     tapa: local('alguien-camina-sobre-tu-tumba'),
     sinopsis: [
       'Crónicas de sus visitas a cementerios de cuatro continentes: tumbas célebres, leyendas locales, flores de plástico y recuerdos de familia.',
@@ -216,7 +216,7 @@ export const libros = [
     titulo: 'Los peligros de fumar en la cama',
     anio: 2009,
     tipo: 'cuentos',
-    editorial: 'Emecé · Anagrama',
+    editorial: 'Emecé y Anagrama',
     tapa: local('los-peligros-de-fumar-en-la-cama'),
     sinopsis: [
       'Su primer libro de cuentos: una angelita desenterrada que sigue a la narradora, chicas que juegan a la ouija con los desaparecidos, un carrito que trae la mala suerte a un barrio entero.',
@@ -238,7 +238,7 @@ export const libros = [
     titulo: 'Cómo desaparecer completamente',
     anio: 2004,
     tipo: 'novela',
-    editorial: 'Emecé · Anagrama',
+    editorial: 'Emecé y Anagrama',
     tapa: local('como-desaparecer-completamente'),
     sinopsis: [
       'Matías tiene dieciséis años y vive en un suburbio después de la crisis. Su hermano se fue a Barcelona y le dejó unos diarios llenos de Kurt Cobain, Nick Cave y Suede. Un paquete de cocaína le abre una salida que lo hunde todavía más.',
@@ -250,7 +250,7 @@ export const libros = [
     titulo: 'Bajar es lo peor',
     anio: 1995,
     tipo: 'novela',
-    editorial: 'Espasa Calpe · Anagrama',
+    editorial: 'Espasa Calpe y Anagrama',
     tapa: local('bajar-es-lo-peor'),
     sinopsis: [
       'Su primera novela, escrita a los diecinueve años. Facundo, Narval y Carolina en el Buenos Aires nocturno de los noventa: drogas, pesadillas y un amor que se parece a una condena.',

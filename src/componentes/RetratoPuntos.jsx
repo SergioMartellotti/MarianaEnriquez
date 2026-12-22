@@ -181,16 +181,26 @@ export default function RetratoPuntos({ mapa, alt, className = '', lado: ladoPed
     );
     const metro = new ResizeObserver(alCambiarTamano);
 
-    cargarMapa(mapa)
-      .then((img) => {
-        if (!vivo) return;
-        imagen = img;
-        armar();
-        ojo.observe(caja);
-        metro.observe(caja);
-        seguir();
-      })
-      .catch(() => {}); // sin el mapa queda el fondo negro; el texto de la sección no depende de él
+    // El mapa se baja y se siembra recién cuando el retrato se acerca a la pantalla: el de la cita,
+    // que está al final del inicio, no le suma peso ni trabajo a la carga de la página.
+    const cerca = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        cerca.disconnect();
+        cargarMapa(mapa)
+          .then((img) => {
+            if (!vivo) return;
+            imagen = img;
+            armar();
+            ojo.observe(caja);
+            metro.observe(caja);
+            seguir();
+          })
+          .catch(() => {}); // sin el mapa queda el fondo negro; el texto de la sección no depende de él
+      },
+      { rootMargin: '150% 0px' },
+    );
+    cerca.observe(caja);
 
     if (!quieto) {
       caja.addEventListener('pointermove', alMover, { passive: true });
@@ -202,6 +212,7 @@ export default function RetratoPuntos({ mapa, alt, className = '', lado: ladoPed
       vivo = false;
       cancelAnimationFrame(cuadro);
       clearTimeout(relojTamano);
+      cerca.disconnect();
       ojo.disconnect();
       metro.disconnect();
       caja.removeEventListener('pointermove', alMover);

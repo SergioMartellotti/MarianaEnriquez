@@ -59,7 +59,7 @@ export function PaginaAdaptaciones() {
         <Trailer id={serie.youtube} titulo={serie.titulo} />
         <div className="serie-texto">
           <p className="serie-donde">Serie de {serie.direccion} en {serie.donde}</p>
-          <h3 id="serie-titulo">{serie.titulo}</h3>
+          <h2 id="serie-titulo">{serie.titulo}</h2>
           <p className="serie-sinopsis">{serie.sinopsis}</p>
           <a className="boton" href={serie.enlace}>Ver en Netflix</a>
         </div>
@@ -82,7 +82,7 @@ export function PaginaAdaptaciones() {
               {p.slug === 'la-virgen-de-la-tosquera' && <Presencia tipo="velas" x={88} />}
               <span className="pelicula-anio">{p.anio}</span>
               <div className="pelicula-texto">
-                <h3>{p.titulo}</h3>
+                <h2>{p.titulo}</h2>
                 <p>{p.sinopsis}</p>
                 <Ficha
                   filas={[
@@ -90,7 +90,7 @@ export function PaginaAdaptaciones() {
                     ['Dirección', p.direccion],
                     ['Con', p.elenco?.join(', ')],
                     ['Recorrido', p.estreno],
-                    ['Basada en', <>{p.slug === 'bajar-es-lo-peor' ? 'Su primera novela' : listaCuentos(p.basada)}, de <a href={enlace(`libros/${libro.slug}`)}>{libro.titulo}</a></>],
+                    ['Basada en', <>{p.novela ? 'Su primera novela,' : `${listaCuentos(p.basada)}, de`} <a href={enlace(`libros/${libro.slug}`)}>{libro.titulo}</a></>],
                   ]}
                 />
               </div>
@@ -105,7 +105,8 @@ export function PaginaAdaptaciones() {
 // ——— Ilustrados ———
 
 // Un panel con la tapa y los colores del libro. Lo que va adentro se lee debajo del estilo.
-export function PanelIlustrado({ ilustrado, children }) {
+// `Titulo` es h3 en el inicio, debajo del h2 de la sección, y h2 en la página de ilustrados.
+export function PanelIlustrado({ ilustrado, children, Titulo = 'h3' }) {
   const libro = libroPorSlug(ilustrado.libro);
   return (
     <article className={`ilustrado ilustrado-${libro.slug} con-presencia`}>
@@ -114,7 +115,7 @@ export function PanelIlustrado({ ilustrado, children }) {
         <Tapa libro={libro} />
       </a>
       <div className="ilustrado-texto">
-        <h3>{ilustrado.ilustrador}</h3>
+        <Titulo>{ilustrado.ilustrador}</Titulo>
         <p className="ilustrado-libro">
           <a href={enlace(`libros/${libro.slug}`)}>{libro.titulo}{libro.subtitulo ? `. ${libro.subtitulo}` : ''}</a>, {ilustrado.anio}
         </p>
@@ -150,7 +151,7 @@ export function PaginaIlustrados() {
       <ul className="ilustrados">
         {ilustrados.map((il) => (
           <li key={il.ilustrador}>
-            <PanelIlustrado ilustrado={il}>
+            <PanelIlustrado ilustrado={il} Titulo="h2">
               <Paleta colores={il.paleta} libro={libroPorSlug(il.libro).titulo} />
             </PanelIlustrado>
           </li>
@@ -198,17 +199,20 @@ export function PaginaContacto() {
       </header>
       <div className="contacto-bloques">
         <div>
-          <h3>Agencia literaria</h3>
+          <h2>Agencia literaria</h2>
           <p>Derechos de traducción, cine y series.</p>
-          <p>{correo(contacto.agencia, 'Falta el correo de la agencia')}</p>
+          <p className="contacto-agencia">
+            <a href={contacto.agencia.web}>{contacto.agencia.nombre}</a>, en {contacto.agencia.lugar}
+          </p>
+          {contacto.agencia.correo && <p>{correo(contacto.agencia.correo)}</p>}
         </div>
         <div>
-          <h3>Prensa</h3>
+          <h2>Prensa</h2>
           <p>Entrevistas y pedidos de fotos.</p>
           <p>{correo(contacto.prensa, 'Falta el correo de prensa')}</p>
         </div>
         <div>
-          <h3>Editoriales</h3>
+          <h2>Editoriales</h2>
           <ul className="editoriales">
             <li><a href="https://www.anagrama-ed.es/autor/enriquez-mariana-1418">Anagrama</a>, en castellano</li>
             <li><a href="https://www.penguinrandomhouse.com/authors/2136029/mariana-enriquez/">Hogarth</a>, en inglés (Estados Unidos)</li>

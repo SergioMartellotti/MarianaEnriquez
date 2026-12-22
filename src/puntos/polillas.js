@@ -67,14 +67,29 @@ export function dibujarPolilla(ctx, { abre = 1, giro = 0 }) {
 
 const nuevaPlancha = (escala, semilla) => crearPlancha({ caja: [-RADIO, -RADIO, RADIO, RADIO], escala, semilla });
 
-// Hace volar una polilla por encima de la página. `destino` dice en cada momento adónde va; el vuelo
-// termina cuando `listo` lo decide. Devuelve cómo cortarlo.
-function revolotear({ plancha, x, y, giro, destino, listo, alTerminar }) {
+// Hace volar una polilla por encima de todo. `destino` dice en cada momento adónde va; el vuelo
+// termina cuando `listo` lo decide. Devuelve cómo cortarlo y cómo pegarlo a la página.
+//
+// Con `pegada`, vuela sobre la página y no sobre la pantalla: si se desplaza la página, la polilla se
+// va con ella, como si anduviera por el cuarto. Ahí `x`, `y`, `destino` y `listo` van en
+// coordenadas de la página (las de la pantalla más lo desplazado). Sin `pegada`, en las de la
+// pantalla: así vuelan las del corte de luz mientras siguen a la linterna.
+function revolotear({ plancha, x, y, giro, destino, listo, alTerminar, pegada = false }) {
   const cielo = document.createElement('div');
-  cielo.className = 'cielo';
   cielo.setAttribute('aria-hidden', 'true');
   cielo.append(plancha.lienzo);
   document.body.append(cielo);
+  let origen;
+  // Dónde empieza el cielo, en las mismas coordenadas que la polilla.
+  const ubicar = () => {
+    cielo.className = pegada ? 'cielo cielo-pagina' : 'cielo';
+    const caja = cielo.getBoundingClientRect();
+    origen = pegada ? enPagina({ x: caja.left, y: caja.top }) : { x: caja.left, y: caja.top };
+  };
+  const mostrar = () => {
+    plancha.lienzo.style.transform = `translate3d(${Math.round(x - origen.x)}px, ${Math.round(y - origen.y)}px, 0)`;
+  };
+  ubicar();
 
   let rumbo = giro - Math.PI / 2;
   let antes = performance.now();
@@ -110,15 +125,41 @@ function revolotear({ plancha, x, y, giro, destino, listo, alTerminar }) {
       golpe = este;
       plancha.imprimir((ctx) => dibujarPolilla(ctx, { abre: ALETEO[este % ALETEO.length], giro: rumbo + Math.PI / 2 }));
     }
-    plancha.lienzo.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+    mostrar();
     cuadro = requestAnimationFrame(avanzar);
   };
   avanzar(antes);
-  return terminar;
+  return {
+    cortar: terminar,
+    // Deja la pantalla y sigue volando sobre la página, desde donde está. Desde acá, `destino` y
+    // `listo` tienen que hablar en coordenadas de la página.
+    pegar() {
+      if (pegada) return;
+      pegada = true;
+      ({ x, y } = enPagina({ x, y }));
+      ubicar();
+      mostrar();
+    },
+  };
 }
 
-const seFue = ({ x, y, tiempo }) =>
-  x < -60 || y < -60 || x > window.innerWidth + 60 || y > window.innerHeight + 60 || tiempo > 12;
+// De la pantalla a la página: lo que ya se desplazó.
+function enPagina({ x, y }) {
+  return { x: x + window.scrollX, y: y + window.scrollY };
+}
+
+// Si una polilla que vuela sobre la página ya salió de lo que se ve.
+const fueraDeVista = ({ x, y }) => {
+  const enPantalla = { x: x - window.scrollX, y: y - window.scrollY };
+  return (
+    enPantalla.x < -60 ||
+    enPantalla.y < -60 ||
+    enPantalla.x > window.innerWidth + 60 ||
+    enPantalla.y > window.innerHeight + 60
+  );
+};
+
+const seFue = (polilla) => fueraDeVista(polilla) || polilla.tiempo > 12;
 
 const afuera = () => ({
   x: Math.random() < 0.5 ? -50 : window.innerWidth + 50,
@@ -195,12 +236,13 @@ export function polillas({ el, x, cuantas = 1, chico = false, quieto }) {
     p.estado = 'vuela';
     p.cortar = revolotear({
       plancha: p.plancha,
-      ...afuera(),
+      ...enPagina(afuera()),
       giro: 0,
-      destino: () => lugar(p),
+      pegada: true,
+      destino: () => enPagina(lugar(p)),
       listo: ({ lejos, tiempo: t }) => lejos < 9 || t > 14,
       alTerminar: () => quedarse(p),
-    });
+    }).cortar;
   };
 
   const irse = (p, sentido) => {
@@ -213,15 +255,16 @@ export function polillas({ el, x, cuantas = 1, chico = false, quieto }) {
       return;
     }
     p.estado = 'vuela';
-    const desde = lugar(p);
+    const desde = enPagina(lugar(p));
     p.cortar = revolotear({
       plancha: p.plancha,
       ...desde,
       giro: p.giro,
+      pegada: true,
       destino: () => ({ x: desde.x + sentido * 3000, y: desde.y - 1500 }),
       listo: seFue,
       alTerminar: () => { p.estado = 'ausente'; },
-    });
+    }).cortar;
   };
 
   const alcance = todas.map((p) => ({ x: p.dx, y: p.dy, r: 46 * p.k }));
@@ -270,25 +313,30 @@ export function polillas({ el, x, cuantas = 1, chico = false, quieto }) {
 }
 
 // Las que van a la linterna del corte de luz. `mover` les dice dónde está; `soltar`, que se fue.
+// Mientras la siguen vuelan sobre la pantalla, como la linterna; cuando vuelve la luz, se van por
+// la página, como las demás.
 export function atraerPolillas({ x, y }) {
   const tiempo = crearTiempo();
   const linterna = { x, y };
-  let prendida = true;
+  const irse = [];
   [1, 0.74, 0.56].forEach((k, i) => {
     tiempo.luego(700 + i * 1300, () => {
       const desde = afuera();
       const fase = entre(0, 6);
       const radio = 34 + i * 26;
       const huida = afuera();
-      revolotear({
+      let salida = null;
+      const vuelo = revolotear({
         plancha: nuevaPlancha(ESCALA * k, 60 + i),
         ...desde,
         giro: desde.x < 0 ? Math.PI / 2 : -Math.PI / 2,
         destino: (t) =>
-          prendida
-            ? { x: linterna.x + Math.cos(t * 2.1 + fase) * radio, y: linterna.y + Math.sin(t * 2.7 + fase) * radio }
-            : { x: huida.x * 3, y: huida.y - 300 },
-        listo: ({ x: px, y: py }) => !prendida && (px < -60 || py < -60 || px > window.innerWidth + 60),
+          salida ?? { x: linterna.x + Math.cos(t * 2.1 + fase) * radio, y: linterna.y + Math.sin(t * 2.7 + fase) * radio },
+        listo: (polilla) => salida !== null && fueraDeVista(polilla),
+      });
+      irse.push(() => {
+        salida = enPagina({ x: huida.x * 3, y: huida.y - 300 });
+        vuelo.pegar();
       });
     });
   });
@@ -298,8 +346,8 @@ export function atraerPolillas({ x, y }) {
       linterna.y = ny;
     },
     soltar() {
-      prendida = false;
       tiempo.cortar();
+      irse.forEach((ir) => ir());
     },
   };
 }

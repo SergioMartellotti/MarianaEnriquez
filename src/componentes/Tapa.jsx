@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-// Tapa de un libro. Si no hay imagen (o no carga), se arma una tapa tipográfica en tinta y hueso,
-// como la etiqueta de un casete pirata: así ningún libro queda con un hueco.
+// Tapa de un libro. Si no hay imagen (o no carga), se arma una tapa tipográfica fotocopiada, como
+// la de un fanzine o un casete pirata: así ningún libro queda con un hueco.
 export default function Tapa({ libro, className = '', carga = 'lazy' }) {
   const [fallo, setFallo] = useState(false);
   const { tapa, titulo, subtitulo, editorial, anio } = libro;
@@ -13,7 +13,7 @@ export default function Tapa({ libro, className = '', carga = 'lazy' }) {
         <span className="tapa-tipografica-titulo">{titulo}</span>
         {subtitulo && <span className="tapa-tipografica-sub">{subtitulo}</span>}
         <span className="tapa-tipografica-pie">
-          {editorial.split(' (')[0].split(' · ')[0]}, {anio}
+          {editorial.split(' (')[0].split(' y ')[0]}, {anio}
         </span>
       </span>
     );

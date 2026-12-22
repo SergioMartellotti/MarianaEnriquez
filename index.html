@@ -7,14 +7,42 @@
     <meta name="description" content="Mariana Enriquez, escritora argentina de terror. Novelas, cuentos, crónicas, adaptaciones al cine y a Netflix, ediciones ilustradas y biografía." />
     <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="dark" />
+    <!-- La dirección del sitio está escrita entera en las etiquetas de abajo (canonical, og:url,
+         og:image y JSON-LD): con dominio propio hay que cambiarla en las cuatro. -->
+    <link rel="canonical" href="https://sergiomartellotti.github.io/MarianaEnriquez/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mariana Enriquez" />
     <meta property="og:title" content="Mariana Enriquez" />
     <meta property="og:description" content="Novelas, cuentos y crónicas de Mariana Enriquez. Nuestra parte de noche, Las cosas que perdimos en el fuego, Mis muertos tristes en Netflix." />
+    <meta property="og:url" content="https://sergiomartellotti.github.io/MarianaEnriquez/" />
+    <meta property="og:image" content="https://sergiomartellotti.github.io/MarianaEnriquez/compartir.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Mariana Enriquez, en letra gótica, sobre su retrato hecho de puntos blancos y rojos." />
     <meta property="og:locale" content="es_AR" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icono.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Mariana Enriquez",
+        "jobTitle": "Escritora",
+        "birthDate": "1973-12-06",
+        "birthPlace": "Buenos Aires, Argentina",
+        "url": "https://sergiomartellotti.github.io/MarianaEnriquez/",
+        "sameAs": ["https://en.wikipedia.org/wiki/Mariana_Enr%C3%ADquez"]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p style="margin: 48px 24px; font-family: Georgia, serif; color: #ece6da">
+        Mariana Enriquez, escritora. Para ver este sitio hace falta activar JavaScript.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
