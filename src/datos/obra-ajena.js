@@ -83,7 +83,7 @@ export const ilustrados = [
   },
 ];
 
-// Los que llevan `principal` son los que se ven en el inicio.
+// Los que llevan `principal` son los más importantes. Se mostraban en el inicio; hoy no se usa.
 export const premios = [
   { anio: 2025, nombre: 'World Fantasy Award', detalle: 'Mejor colección, por A Sunny Place for Shady People', principal: true },
   { anio: 2024, nombre: 'Premio Iberoamericano de Letras José Donoso', detalle: 'Universidad de Talca, Chile' },

@@ -1877,9 +1877,90 @@ main:focus {
   margin: 0;
 }
 
-.corte-aviso button {
+.corte-aviso button,
+.corte-aviso a {
   color: var(--hueso);
   text-decoration: underline;
   text-decoration-color: var(--labial);
   text-underline-offset: 0.2em;
+}
+
+/* ——— Leer a oscuras (Lectura.jsx) ———
+   Una columna de libro: párrafos con sangría y sin espacio entre ellos, letra grande y renglones
+   amplios, porque se lee de a pedazos con la linterna. Abajo sobra lugar para poder subir los
+   últimos renglones hasta la luz. */
+
+.lectura {
+  max-width: calc(36em + 2 * var(--margen));
+  margin-inline: auto;
+  padding: clamp(56px, 9vw, 120px) var(--margen) max(40vh, 200px);
+}
+
+.lectura-muestra {
+  display: inline-block;
+  margin: 0 0 32px;
+  padding: 7px 12px;
+  border: 1px solid var(--labial);
+  font-size: var(--t-chica);
+  color: var(--hueso-suave);
+}
+
+.lectura h1 {
+  margin: 0 0 12px;
+  font-size: var(--t-h2);
+  line-height: 0.95;
+}
+
+.lectura-de {
+  margin: 0 0 clamp(40px, 7vw, 72px);
+  color: var(--hueso-suave);
+}
+
+.lectura-texto p {
+  margin: 0;
+  font-size: var(--t-mayor);
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+.lectura-texto p + p {
+  text-indent: 1.6em;
+}
+
+.lectura-fin {
+  margin: 56px 0 0;
+}
+
+/* La linterna: un círculo de borde blando. Fuera de él, el texto se adivina pero no se lee. */
+.lectura-oscuridad {
+  --radio: clamp(150px, 16vw, 230px);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: radial-gradient(
+    circle var(--radio) at var(--x, 50%) var(--y, 45%),
+    rgb(0 0 0 / 0) 0%,
+    rgb(0 0 0 / 0) 50%,
+    rgb(12 6 0 / 0.6) 78%,
+    rgb(0 0 0 / 0.97) 100%
+  );
+  opacity: 0;
+}
+
+.lectura-oscuridad.cortada {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lectura-oscuridad {
+    transition: opacity 160ms ease-in;
+  }
+}
+
+.libro-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 32px;
 }

@@ -1,0 +1,7 @@
+# se instalan con npm install / npm ci
+node_modules/
+# la versión compilada la arma GitHub Actions al publicar
+dist/
+# material de referencia: el sitio no lo usa
+material/
+.claude/

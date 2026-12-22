@@ -2,12 +2,11 @@ import Presencia from '../componentes/Presencia.jsx';
 import RetratoPuntos from '../componentes/RetratoPuntos.jsx';
 import Tapa from '../componentes/Tapa.jsx';
 import Trailer from '../componentes/Trailer.jsx';
-import Xerox from '../componentes/Xerox.jsx';
 import { TIPOS, libroPorSlug } from '../datos/libros.js';
-import { adaptaciones, ilustrados, premios } from '../datos/obra-ajena.js';
-import { cita, fotos, inicio, retratos } from '../datos/sitio.js';
+import { adaptaciones, ilustrados } from '../datos/obra-ajena.js';
+import { cita, inicio, retratos } from '../datos/sitio.js';
 import { enlace } from '../ruta.js';
-import { ListaPremios, PanelIlustrado } from './Secciones.jsx';
+import { PanelIlustrado } from './Secciones.jsx';
 
 // El inicio es un pantallazo: de cada tema muestra una sola cosa e invita a su página, donde está
 // todo. Qué se muestra se elige en `inicio`, en datos/sitio.js.
@@ -129,58 +128,10 @@ function Ilustrados() {
   );
 }
 
-function Biografia() {
-  const { calaveras } = fotos;
-  return (
-    <section className="seccion fanzine con-presencia" aria-labelledby="bio-titulo">
-      <Presencia tipo="velas" x={78} />
-      <div className="fanzine-hoja">
-        <h2 id="bio-titulo">Biografía</h2>
-        <figure className="fanzine-foto">
-          <Xerox
-            src={calaveras.src}
-            alt={calaveras.alt}
-            ancho={420}
-            tinta="#0d0c0b"
-            papel={null}
-            negro={0.1}
-            blanco={0.78}
-            gamma={1.15}
-            recorte={[0.08, 0.04, 0.84, 0.7]}
-          />
-          <figcaption>
-            {calaveras.lugar}. Foto de {calaveras.autor}.
-          </figcaption>
-        </figure>
-        <div className="fanzine-texto">
-          <p>
-            Nació en Buenos Aires en 1973 y creció en Valentín Alsina, en el conurbano sur, entre las supersticiones
-            correntinas de una abuela y el anticlericalismo gallego de la otra.
-          </p>
-          <p>
-            Sus cuentos y novelas cruzan el terror con la historia argentina: los desaparecidos, las crisis, los santos
-            paganos y los fantasmas de todos los días.
-          </p>
-          <a className="boton" href={enlace('biografia')}>Leer la biografía</a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Premios() {
-  return (
-    <section className="seccion seccion-premios" aria-labelledby="premios-titulo">
-      <h2 id="premios-titulo">Premios</h2>
-      <ListaPremios lista={premios.filter((p) => p.principal)} />
-      <a className="enlace-fuerte" href={enlace('biografia')}>Ver todos los premios</a>
-    </section>
-  );
-}
-
 function Cita() {
   return (
-    <figure className="cita">
+    <figure className="cita con-presencia">
+      <Presencia tipo="velas" x={78} />
       <RetratoPuntos {...retratos.rulos} className="cita-marco" lado={1.2} polvo={0.001} semilla={19} />
       <blockquote>
         <p>{cita.texto}</p>
@@ -212,8 +163,6 @@ export default function Inicio() {
       <Libros />
       <Adaptaciones />
       <Ilustrados />
-      <Biografia />
-      <Premios />
       <Cita />
       <Contacto />
     </>

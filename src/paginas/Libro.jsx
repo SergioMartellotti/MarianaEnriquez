@@ -1,6 +1,7 @@
 import Presencia from '../componentes/Presencia.jsx';
 import Tapa from '../componentes/Tapa.jsx';
 import { TIPOS, porAnio } from '../datos/libros.js';
+import { lectura } from '../datos/lectura.js';
 import { adaptaciones, ilustrados } from '../datos/obra-ajena.js';
 import { enlace } from '../ruta.js';
 
@@ -99,9 +100,14 @@ export default function Libro({ libro }) {
             </ul>
           )}
 
-          {libro.enlace && (
-            <a className="boton" href={libro.enlace}>Ver en la editorial</a>
-          )}
+          <div className="libro-acciones">
+            {libro.enlace && (
+              <a className="boton" href={libro.enlace}>Ver en la editorial</a>
+            )}
+            {lectura.libro === libro.slug && (
+              <a className="enlace-fuerte" href={enlace('leer')}>{lectura.boton}</a>
+            )}
+          </div>
         </div>
       </div>
 

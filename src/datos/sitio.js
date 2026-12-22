@@ -52,8 +52,9 @@ export const fotos = {
   },
 };
 
-// Solo las que se ven hoy en el sitio. Si vuelve la de Montevideo, hay que sumarla acá.
-export const creditos = [fotos.calaveras, fotos.pensativa];
+// Solo las que se ven hoy en el sitio. Si vuelve la de 2011 (la de las calaveras, que iba en la biografía del
+// inicio) o la de Montevideo, hay que sumarla acá.
+export const creditos = [fotos.pensativa];
 
 // Retratos de puntos (ver RetratoPuntos.jsx). Salen de las imágenes que mandó el cliente; cada
 // archivo guarda la luz clara arriba y la roja abajo, y el navegador los vuelve a hacer puntos.

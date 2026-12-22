@@ -33,17 +33,19 @@ export function Encabezado({ actual, aOscuras, alternarLuz }) {
           ))}
         </ul>
       </nav>
-      <button type="button" className="luz-boton" aria-pressed={aOscuras} onClick={alternarLuz}>
-        {aOscuras ? 'Que vuelva la luz' : 'Corte de luz'}
-      </button>
+      {alternarLuz && (
+        <button type="button" className="luz-boton" aria-pressed={aOscuras} onClick={alternarLuz}>
+          {aOscuras ? 'Que vuelva la luz' : 'Corte de luz'}
+        </button>
+      )}
     </header>
   );
 }
 
-export function Pie() {
+export function Pie({ polillas = true }) {
   return (
     <footer className="pie con-presencia">
-      <Presencia tipo="polillas" x={86} cuantas={2} />
+      {polillas && <Presencia tipo="polillas" x={86} cuantas={2} />}
       <p className="pie-marca marca">
         Mariana
         <br />

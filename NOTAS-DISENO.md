@@ -33,7 +33,8 @@ de thrash** fotocopiada para un **fanzine**, la escena punk en la que ella se fo
     tapas van al costado (`costado`), para no tapar el nombre. Están en *El año de la rata*,
     *Un lugar soleado para gente sombría* y el pie.
   - **Velas** (`velas.js`): rojas y chorreadas, como las de los altares de la ruta. Se apagan con un hilo de humo y más
-    tarde se prenden solas. Están en la biografía, *La virgen de la tosquera*, dos libros de cuentos y la página perdida.
+    tarde se prenden solas. Están junto a la cita del inicio, *La virgen de la tosquera*, dos libros de cuentos y la
+    página perdida.
   - En el celular hay una sola polilla por lugar, más chica. Con «reducir movimiento» no se animan.
   - Son adorno: no las leen los lectores de pantalla ni tapan enlaces.
   - Para sumar una: `<Presencia tipo="velas" x={80} />` dentro de un elemento con la clase `con-presencia`.
@@ -86,7 +87,8 @@ sobre la imagen** (agrupamiento de colores, de mayor a menor superficie), y la t
 ## Páginas
 
 1. **Inicio:** un pantallazo. De cada tema muestra una sola cosa y un botón a su página: un libro destacado y cuatro
-   tapas, la serie con su tráiler, un ilustrador, dos párrafos de biografía, tres premios, la cita y el contacto.
+   tapas, la serie con su tráiler, un ilustrador, la cita y el contacto. La biografía y los premios se sacaron para
+   achicarlo: están en su página, que está en el menú.
 2. **Libros:** toda la obra por año, como el dorso de una remera de gira. Al pasar por un título se ve su tapa al lado;
    en el celular, cada renglón lleva su tapa chica.
    Abajo, las ediciones en inglés traducidas por Megan McDowell.
@@ -95,19 +97,25 @@ sobre la imagen** (agrupamiento de colores, de mayor a menor superficie), y la t
 4. **Adaptaciones:** *Mis muertos tristes* (Netflix, Pablo Larraín, 2026) con tráiler, *La virgen de la tosquera*
    (Laura Casabé, 2025) y *Bajar es lo peor* (2002). El tráiler de YouTube se carga recién al tocarlo.
 5. **Ilustrados**, **Biografía** (larga, en cuatro partes) y **Contacto**.
+6. **Leer a oscuras** (`#/leer`): al entrar se corta la luz y solo se lee lo que alumbra la linterna, que no se puede
+   apagar. Sin polillas ni velas, y sin el botón «Corte de luz». La linterna sigue al mouse; en el celular va adonde
+   se toca, un poco más arriba del dedo, y queda quieta mientras el texto se desliza. Con el teclado va al foco.
+   Hoy tiene un texto de prueba: falta elegir el fragmento y tener el permiso de la autora o de la editorial. No está
+   en el menú: se llega desde la ficha de *Nuestra parte de noche*.
 
 ## Dónde se cambia cada cosa
 
 - `src/datos/libros.js`: libros, sinopsis, cuentos, tapas y premios por libro.
-- `src/datos/obra-ajena.js`: adaptaciones, ilustradores (con sus paletas) y premios (los que llevan `principal` van al
-  inicio).
+- `src/datos/obra-ajena.js`: adaptaciones, ilustradores (con sus paletas) y premios.
 - `src/datos/sitio.js`: qué libros y qué ilustrador se ven en el inicio (`inicio`), menú, fotos con sus créditos, retratos de puntos, cita y contacto.
 - `src/paginas/Biografia.jsx`: el texto de la biografía larga.
+- `src/datos/lectura.js`: el texto de «Leer a oscuras», de qué libro es y el botón de su ficha.
 
 ## Imágenes (en `public/img/`)
 
 - **Fotos de Mariana** (`fotos/`): Wikimedia Commons, con licencias libres y crédito en el pie.
-  - `mariana-2011.jpg` (biografía corta): Víctor Santa María, CC BY 2.0.
+  - `mariana-2011.jpg`: Víctor Santa María, CC BY 2.0. Iba en la biografía corta del inicio; sin uso hoy y fuera del
+    pie.
   - `mariana-praga-2019.jpg` (biografía larga): Jindřich Nosek, CC BY-SA 4.0.
   - Sin uso hoy, de las pruebas de portada: `mariana-montevideo-2024.jpg` (Pablo La Rosa, Intendencia de Montevideo,
     CC BY-SA 4.0; si vuelve, hay que sumarla a `creditos`), `mariana-pentagrama.jpg`, `mariana-la-nacion-2020.jpg`,
