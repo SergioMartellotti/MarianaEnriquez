@@ -2,6 +2,7 @@
 
 export const paginas = [
   { id: 'libros', nombre: 'Libros' },
+  { id: 'leer', nombre: 'Leer' },
   { id: 'adaptaciones', nombre: 'Adaptaciones' },
   { id: 'ilustrados', nombre: 'Ilustrados' },
   { id: 'biografia', nombre: 'Biografía' },

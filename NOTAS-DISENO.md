@@ -100,8 +100,8 @@ sobre la imagen** (agrupamiento de colores, de mayor a menor superficie), y la t
 6. **Leer a oscuras** (`#/leer`): al entrar se corta la luz y solo se lee lo que alumbra la linterna, que no se puede
    apagar. Sin polillas ni velas, y sin el botón «Corte de luz». La linterna sigue al mouse; en el celular va adonde
    se toca, un poco más arriba del dedo, y queda quieta mientras el texto se desliza. Con el teclado va al foco.
-   Hoy tiene un texto de prueba: falta elegir el fragmento y tener el permiso de la autora o de la editorial. No está
-   en el menú: se llega desde la ficha de *Nuestra parte de noche*.
+   Hoy tiene un texto de prueba: falta elegir el fragmento y tener el permiso de la autora o de la editorial. Está en
+   el menú como «Leer» y también se llega desde la ficha de *Nuestra parte de noche*.
 
 ## Dónde se cambia cada cosa
 

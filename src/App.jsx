@@ -23,9 +23,6 @@ const vistas = {
   leer: Lectura,
 };
 
-// Páginas que no están en el menú.
-const otrosTitulos = { leer: 'Leer a oscuras' };
-
 export default function App() {
   const { pagina, sub } = useRuta();
   const libro = pagina === 'libros' && sub ? libroPorSlug(sub) : null;
@@ -40,7 +37,7 @@ export default function App() {
 
   // Al cambiar de página: arriba de todo, título de la pestaña y foco en el contenido.
   useEffect(() => {
-    const nombre = libro?.titulo ?? paginas.find((p) => p.id === pagina)?.nombre ?? otrosTitulos[pagina];
+    const nombre = libro?.titulo ?? paginas.find((p) => p.id === pagina)?.nombre;
     if (pagina === 'leer') setAOscuras(false);
     document.title = !existe ? 'Página perdida · Mariana Enriquez' : nombre ? `${nombre} · Mariana Enriquez` : 'Mariana Enriquez';
     if (primeraCarga.current) {
