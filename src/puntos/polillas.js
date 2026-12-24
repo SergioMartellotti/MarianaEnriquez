@@ -4,7 +4,7 @@ import { NEGRO, entre, forma, limitar, linea, luz, ovalo } from './trazos.js';
 
 // Polillas grandes y negras, de las que entran a las casas en verano, vistas desde arriba. Se quedan
 // con las alas abiertas sobre el borde. Si el puntero anda cerca, tiemblan; si las tocan, se van a
-// los tumbos hasta salir de la pantalla, y un rato después vuelven al mismo lugar. Cuando se corta
+// los tumbos hasta salir por un costado, y un rato después vuelven al mismo lugar. Cuando se corta
 // la luz, van hacia la linterna.
 
 const CUADRO = 48; // ms por golpe de ala
@@ -13,6 +13,7 @@ const AUSENCIA = [11000, 19000];
 const RAPIDEZ = 300; // px/s
 const RADIO = 45;
 const ESCALA = 1.3;
+const ASOMA = 90; // px por encima y por debajo de la pantalla en los que ya vuela: nunca se la ve arrancar
 const ALETEO = [1, 0.68, 0.24, 0.5];
 
 // Un ala de cada lado, echada hacia atrás como la pone una polilla: el cuerpo entero es un triángulo.
@@ -67,14 +68,19 @@ export function dibujarPolilla(ctx, { abre = 1, giro = 0 }) {
 
 const nuevaPlancha = (escala, semilla) => crearPlancha({ caja: [-RADIO, -RADIO, RADIO, RADIO], escala, semilla });
 
-// Hace volar una polilla por encima de todo. `destino` dice en cada momento adónde va; el vuelo
-// termina cuando `listo` lo decide. Devuelve cómo cortarlo y cómo pegarlo a la página.
+// Hace volar una polilla por encima de todo. El `plan` dice qué hace:
+//   destino(tiempo)                      adónde va en cada momento
+//   listo({ x, y, lejos, tiempo })       cuándo terminó; ahí se llama a `alTerminar`
+//   fuera: 'espera'                      si queda fuera de la pantalla porque se desplazó la página,
+//                                        se queda ahí mismo y sigue volando cuando se la vuelve a
+//                                        encuadrar (`alPerderse` y `alVerse` avisan). Sin esto, sigue
+//                                        su vuelo aunque no se la vea.
 //
 // Con `pegada`, vuela sobre la página y no sobre la pantalla: si se desplaza la página, la polilla se
 // va con ella, como si anduviera por el cuarto. Ahí `x`, `y`, `destino` y `listo` van en
 // coordenadas de la página (las de la pantalla más lo desplazado). Sin `pegada`, en las de la
 // pantalla: así vuelan las del corte de luz mientras siguen a la linterna.
-function revolotear({ plancha, x, y, giro, destino, listo, alTerminar, pegada = false }) {
+function revolotear({ plancha, x, y, giro, plan, pegada = false }) {
   const cielo = document.createElement('div');
   cielo.setAttribute('aria-hidden', 'true');
   cielo.append(plancha.lienzo);
@@ -89,24 +95,31 @@ function revolotear({ plancha, x, y, giro, destino, listo, alTerminar, pegada = 
   const mostrar = () => {
     plancha.lienzo.style.transform = `translate3d(${Math.round(x - origen.x)}px, ${Math.round(y - origen.y)}px, 0)`;
   };
+  const aLaVista = () => {
+    const alto = pegada ? y - window.scrollY : y;
+    return alto > -ASOMA && alto < window.innerHeight + ASOMA;
+  };
   ubicar();
 
   let rumbo = giro - Math.PI / 2;
   let antes = performance.now();
-  let cuadro = 0;
+  let cuadro = 0; // en 0, está esperando
   let golpe = -1;
-  let tiempo = 0;
+  let tiempo = 0; // segundos de vuelo, sin contar las esperas
+  let inicio = 0; // en qué momento del vuelo empezó el plan
   const [a, b, c] = [entre(0, 6), entre(0, 6), entre(0, 6)];
 
   const terminar = () => {
     cancelAnimationFrame(cuadro);
+    window.removeEventListener('scroll', alEncuadrar);
+    window.removeEventListener('resize', alEncuadrar);
     cielo.remove();
   };
   const avanzar = (ahora) => {
     const dt = limitar((ahora - antes) / 1000, 0, 0.05);
     antes = ahora;
     tiempo += dt;
-    const meta = destino(tiempo);
+    const meta = plan.destino(tiempo - inicio);
     const lejos = Math.hypot(meta.x - x, meta.y - y);
     const desvio = Math.atan2(meta.y - y, meta.x - x) - rumbo;
     // Dobla hacia donde va, pero nunca derecho.
@@ -115,9 +128,9 @@ function revolotear({ plancha, x, y, giro, destino, listo, alTerminar, pegada = 
     const rapidez = RAPIDEZ * (0.8 + 0.4 * Math.sin(tiempo * 6 + c)) * limitar(lejos / 70, 0.35);
     x += Math.cos(rumbo) * rapidez * dt;
     y += Math.sin(rumbo) * rapidez * dt;
-    if (listo({ x, y, lejos, tiempo })) {
+    if (plan.listo({ x, y, lejos, tiempo: tiempo - inicio })) {
       terminar();
-      alTerminar?.();
+      plan.alTerminar?.();
       return;
     }
     const este = Math.floor((tiempo * 1000) / CUADRO);
@@ -126,16 +139,30 @@ function revolotear({ plancha, x, y, giro, destino, listo, alTerminar, pegada = 
       plancha.imprimir((ctx) => dibujarPolilla(ctx, { abre: ALETEO[este % ALETEO.length], giro: rumbo + Math.PI / 2 }));
     }
     mostrar();
+    if (plan.fuera === 'espera' && !aLaVista()) {
+      cuadro = 0;
+      plan.alPerderse?.();
+      return;
+    }
     cuadro = requestAnimationFrame(avanzar);
   };
+  // El aviso de desplazamiento llega antes de dibujar el cuadro: cuando se la ve, ya está volando.
+  function alEncuadrar() {
+    if (cuadro || !aLaVista()) return;
+    plan.alVerse?.();
+    antes = performance.now();
+    cuadro = requestAnimationFrame(avanzar);
+  }
+  window.addEventListener('scroll', alEncuadrar, { passive: true });
+  window.addEventListener('resize', alEncuadrar);
   avanzar(antes);
   return {
     cortar: terminar,
-    // Deja la pantalla y sigue volando sobre la página, desde donde está. Desde acá, `destino` y
-    // `listo` tienen que hablar en coordenadas de la página.
-    pegar() {
-      if (pegada) return;
+    // Deja la pantalla y sigue volando sobre la página, desde donde está y con otro plan.
+    pegar(nuevo) {
       pegada = true;
+      plan = nuevo;
+      inicio = tiempo;
       ({ x, y } = enPagina({ x, y }));
       ubicar();
       mostrar();
@@ -148,22 +175,18 @@ function enPagina({ x, y }) {
   return { x: x + window.scrollX, y: y + window.scrollY };
 }
 
-// Si una polilla que vuela sobre la página ya salió de lo que se ve.
-const fueraDeVista = ({ x, y }) => {
-  const enPantalla = { x: x - window.scrollX, y: y - window.scrollY };
-  return (
-    enPantalla.x < -60 ||
-    enPantalla.y < -60 ||
-    enPantalla.x > window.innerWidth + 60 ||
-    enPantalla.y > window.innerHeight + 60
-  );
-};
-
-const seFue = (polilla) => fueraDeVista(polilla) || polilla.tiempo > 12;
-
+// Un lugar justo afuera de la pantalla, a un costado.
 const afuera = () => ({
   x: Math.random() < 0.5 ? -50 : window.innerWidth + 50,
   y: entre(0, window.innerHeight * 0.6),
+});
+
+// Irse volando por la página, hacia `meta`: termina al salir por un costado (o por arriba de todo).
+const planDeFuga = (meta, avisos) => ({
+  fuera: 'espera',
+  destino: () => meta,
+  listo: ({ x, y, tiempo }) => x < -60 || x > window.innerWidth + 60 || y < -60 || tiempo > 30,
+  ...avisos,
 });
 
 const POSADAS = [
@@ -181,12 +204,14 @@ export function polillas({ el, x, cuantas = 1, chico = false, quieto }) {
     dx: p.dx * hacia,
     giro: p.giro * hacia,
     plancha: nuevaPlancha(ESCALA * p.k, 21 + i + Math.round(x)),
-    estado: 'ausente', // ausente → llega → posada → vuela → ausente
+    estado: 'ausente', // ausente → llega → posada → huye → ausente → vuelve → posada
     desde: 0,
     impresa: '',
-    cortar: null,
+    vuelo: null,
+    olvidar: null, // cancela la vuelta que tiene pendiente
   }));
-  let aLaVista = false;
+  let aparecieron = false;
+  let vivas = true;
   let cerca = false;
 
   const acomodar = (p) => {
@@ -203,8 +228,13 @@ export function polillas({ el, x, cuantas = 1, chico = false, quieto }) {
     const r = el.getBoundingClientRect();
     return { x: r.left + p.dx, y: r.top + p.dy };
   };
+  const seVeSuLugar = (p) => {
+    const { y } = lugar(p);
+    return y > -40 && y < window.innerHeight + 40;
+  };
   const quedarse = (p) => {
     p.estado = 'posada';
+    p.vuelo = null;
     p.desde = performance.now() + entre(2500, 7000);
     p.impresa = '';
     acomodar(p);
@@ -227,44 +257,59 @@ export function polillas({ el, x, cuantas = 1, chico = false, quieto }) {
     }
   };
 
+  const seguir = () => {
+    if (aparecieron && !quieto) tiempo.latir(60, animar);
+  };
+
   const volver = (p) => {
-    if (p.estado !== 'ausente' || !aLaVista) return;
-    if (quieto) {
+    p.vuelo?.cortar();
+    // Si nadie mira su lugar, cuando lo vuelvan a mirar ya está ahí.
+    if (quieto || !seVeSuLugar(p)) {
       quedarse(p);
       return;
     }
-    p.estado = 'vuela';
-    p.cortar = revolotear({
+    p.estado = 'vuelve';
+    p.vuelo = revolotear({
       plancha: p.plancha,
       ...enPagina(afuera()),
       giro: 0,
       pegada: true,
-      destino: () => enPagina(lugar(p)),
-      listo: ({ lejos, tiempo: t }) => lejos < 9 || t > 14,
-      alTerminar: () => quedarse(p),
-    }).cortar;
+      plan: {
+        destino: () => enPagina(lugar(p)),
+        listo: ({ lejos, tiempo: t }) => lejos < 9 || t > 14,
+        alTerminar: () => quedarse(p),
+      },
+    });
+  };
+  const citar = (p) => {
+    if (vivas) p.olvidar = tiempo.luego(entre(...AUSENCIA), () => volver(p));
   };
 
   const irse = (p, sentido) => {
     if (p.estado !== 'posada') return;
-    p.vuelve = performance.now() + entre(...AUSENCIA);
-    tiempo.luego(p.vuelve - performance.now(), () => volver(p));
     if (quieto) {
       p.estado = 'ausente';
       p.plancha.borrar();
+      citar(p);
       return;
     }
-    p.estado = 'vuela';
+    p.estado = 'huye';
     const desde = enPagina(lugar(p));
-    p.cortar = revolotear({
+    p.vuelo = revolotear({
       plancha: p.plancha,
       ...desde,
       giro: p.giro,
       pegada: true,
-      destino: () => ({ x: desde.x + sentido * 3000, y: desde.y - 1500 }),
-      listo: seFue,
-      alTerminar: () => { p.estado = 'ausente'; },
-    }).cortar;
+      // La vuelta se cuenta desde que se la deja de ver: porque se fue o porque quedó fuera de cuadro.
+      plan: planDeFuga({ x: desde.x + sentido * 3000, y: desde.y - 1500 }, {
+        alPerderse: () => citar(p),
+        alVerse: () => p.olvidar?.(),
+        alTerminar: () => {
+          p.estado = 'ausente';
+          citar(p);
+        },
+      }),
+    });
   };
 
   const alcance = todas.map((p) => ({ x: p.dx, y: p.dy, r: 46 * p.k }));
@@ -275,25 +320,22 @@ export function polillas({ el, x, cuantas = 1, chico = false, quieto }) {
       Math.max(...alcance.map((p) => p.x + p.r)),
       Math.max(...alcance.map((p) => p.y + p.r * 0.5)),
     ],
+    // La primera vez que su lugar está bien a la vista.
     entrar() {
-      aLaVista = true;
-      const ahora = performance.now();
+      aparecieron = true;
       for (const p of todas) {
-        if (p.estado !== 'ausente' || ahora < (p.vuelve ?? 0)) continue;
         if (quieto) {
           quedarse(p);
           continue;
         }
         acomodar(p);
         p.estado = 'llega';
-        p.desde = ahora;
+        p.desde = performance.now();
       }
-      if (!quieto) tiempo.latir(60, animar);
+      seguir();
     },
-    salir() {
-      aLaVista = false;
-      tiempo.parar();
-    },
+    seguir,
+    parar: tiempo.parar,
     mirar({ lejos }) {
       cerca = lejos < 110;
     },
@@ -301,11 +343,10 @@ export function polillas({ el, x, cuantas = 1, chico = false, quieto }) {
       todas.forEach((p, i) => tiempo.luego(i * entre(90, 220), () => irse(p, px > p.dx ? -1 : 1)));
     },
     cortar() {
+      vivas = false;
       tiempo.cortar();
       for (const p of todas) {
-        // Las que se están yendo, que terminen de irse; las que volvían ya no tienen adónde.
-        if (p.estado === 'vuela' && p.vuelve > performance.now()) continue;
-        p.cortar?.();
+        p.vuelo?.cortar();
         p.plancha.lienzo.remove();
       }
     },
@@ -318,26 +359,26 @@ export function polillas({ el, x, cuantas = 1, chico = false, quieto }) {
 export function atraerPolillas({ x, y }) {
   const tiempo = crearTiempo();
   const linterna = { x, y };
-  const irse = [];
+  const vuelos = [];
   [1, 0.74, 0.56].forEach((k, i) => {
     tiempo.luego(700 + i * 1300, () => {
       const desde = afuera();
       const fase = entre(0, 6);
       const radio = 34 + i * 26;
-      const huida = afuera();
-      let salida = null;
-      const vuelo = revolotear({
-        plancha: nuevaPlancha(ESCALA * k, 60 + i),
-        ...desde,
-        giro: desde.x < 0 ? Math.PI / 2 : -Math.PI / 2,
-        destino: (t) =>
-          salida ?? { x: linterna.x + Math.cos(t * 2.1 + fase) * radio, y: linterna.y + Math.sin(t * 2.7 + fase) * radio },
-        listo: (polilla) => salida !== null && fueraDeVista(polilla),
-      });
-      irse.push(() => {
-        salida = enPagina({ x: huida.x * 3, y: huida.y - 300 });
-        vuelo.pegar();
-      });
+      vuelos.push(
+        revolotear({
+          plancha: nuevaPlancha(ESCALA * k, 60 + i),
+          ...desde,
+          giro: desde.x < 0 ? Math.PI / 2 : -Math.PI / 2,
+          plan: {
+            destino: (t) => ({
+              x: linterna.x + Math.cos(t * 2.1 + fase) * radio,
+              y: linterna.y + Math.sin(t * 2.7 + fase) * radio,
+            }),
+            listo: () => false,
+          },
+        }),
+      );
     });
   });
   return {
@@ -347,7 +388,12 @@ export function atraerPolillas({ x, y }) {
     },
     soltar() {
       tiempo.cortar();
-      irse.forEach((ir) => ir());
+      for (const vuelo of vuelos) {
+        const salida = afuera();
+        vuelo.pegar(planDeFuga(enPagina({ x: salida.x * 3, y: salida.y - 300 })));
+      }
+      // Las que queden esperando fuera de cuadro no pasan a otra página.
+      window.addEventListener('hashchange', () => vuelos.forEach((vuelo) => vuelo.cortar()), { once: true });
     },
   };
 }

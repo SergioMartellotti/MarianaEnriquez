@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { cargarMapa, sembrarPuntos } from '../puntos/muestreo.js';
+import { sembrar } from '../puntos/sembrar.js';
 import { crearSimulacion } from '../puntos/simulacion.js';
 
 // Retrato hecho de puntos sueltos que se pueden correr con el puntero: se empujan, chocan entre sí
@@ -28,10 +28,10 @@ export default function RetratoPuntos({ mapa, alt, className = '', lado: ladoPed
     const ctx = canvas.getContext('2d');
     const quieto = quiereQuietud();
 
-    let imagen = null; // el mapa ya cargado
     let sim = null;
     let datos = null;
-    let medidas = null;
+    let medidas = null; // las del dibujo que se ve
+    let pedidas = null; // las del último que se pidió
     let visible = false;
     let entro = quieto; // si ya se hizo (o no corresponde) la entrada
     let comienzoEntrada = 0;
@@ -48,17 +48,19 @@ export default function RetratoPuntos({ mapa, alt, className = '', lado: ladoPed
       if (franja) ctx.putImageData(datos, 0, 0, 0, franja[0], sim.ancho, franja[1] - franja[0]);
     };
 
-    const armar = () => {
+    const claveDe = (c) => `${Math.round(c.width)}x${Math.round(c.height)}@${window.devicePixelRatio || 1}`;
+
+    const medir = () => {
       const c = caja.getBoundingClientRect();
       const m = marco.current.getBoundingClientRect();
-      if (!c.width || !m.width) return;
+      if (!c.width || !m.width) return null;
       const dpr = window.devicePixelRatio || 1;
       const lado = Math.max(1, Math.round((c.width < 720 ? Math.min(ladoPedido, LADO_CHICO) : ladoPedido) * dpr)) / dpr;
-      const ancho = Math.ceil(c.width / lado);
-      const alto = Math.ceil(c.height / lado);
-      medidas = {
+      return {
         lado,
-        clave: `${Math.round(c.width)}x${Math.round(c.height)}@${dpr}`,
+        clave: claveDe(c),
+        ancho: Math.ceil(c.width / lado),
+        alto: Math.ceil(c.height / lado),
         marco: {
           x: Math.round((m.left - c.left) / lado),
           y: Math.round((m.top - c.top) / lado),
@@ -66,21 +68,30 @@ export default function RetratoPuntos({ mapa, alt, className = '', lado: ladoPed
           alto: Math.round(m.height / lado),
         },
       };
+    };
+
+    // Los puntos se reparten fuera de la página y llegan un rato después de pedirlos.
+    const armar = async () => {
+      const nuevas = medir();
+      if (!nuevas) return;
+      pedidas = nuevas;
+      const { lado, ancho, alto } = nuevas;
+      const puntos = await sembrar({ mapa, polvo, semilla, ancho, alto, marco: nuevas.marco });
+      if (!vivo || pedidas !== nuevas) return;
+      medidas = nuevas;
       canvas.width = ancho;
       canvas.height = alto;
       canvas.style.width = `${ancho * lado}px`;
       canvas.style.height = `${alto * lado}px`;
-      sim = crearSimulacion({
-        ancho,
-        alto,
-        puntos: sembrarPuntos({ mapa: imagen, ancho, alto, marco: medidas.marco, polvo, semilla }),
-      });
+      sim = crearSimulacion({ ancho, alto, puntos });
       datos = new ImageData(new Uint8ClampedArray(sim.imagen.buffer), ancho, alto);
       if (entro) {
         sim.mostrarTodo();
         dibujar();
       }
+      seguir();
     };
+    const sinMapa = () => {}; // queda el fondo negro; el texto de la sección no depende del retrato
 
     const empujarConPuntero = () => {
       if (golpe) {
@@ -161,19 +172,16 @@ export default function RetratoPuntos({ mapa, alt, className = '', lado: ladoPed
     const alCambiarTamano = () => {
       clearTimeout(relojTamano);
       relojTamano = setTimeout(() => {
-        const c = caja.getBoundingClientRect();
-        const clave = `${Math.round(c.width)}x${Math.round(c.height)}@${window.devicePixelRatio || 1}`;
-        if (!imagen || clave === medidas?.clave) return;
+        if (claveDe(caja.getBoundingClientRect()) === pedidas?.clave) return;
         if (comienzoEntrada) entro = true;
         if (entro) luz.current.style.opacity = 0;
-        armar();
-        seguir();
+        armar().catch(sinMapa);
       }, 160);
     };
 
     const ojo = new IntersectionObserver(
-      ([e]) => {
-        visible = e.isIntersecting;
+      (entradas) => {
+        visible = entradas.at(-1).isIntersecting;
         antes = 0;
         seguir();
       },
@@ -184,19 +192,12 @@ export default function RetratoPuntos({ mapa, alt, className = '', lado: ladoPed
     // El mapa se baja y se siembra recién cuando el retrato se acerca a la pantalla: el de la cita,
     // que está al final del inicio, no le suma peso ni trabajo a la carga de la página.
     const cerca = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
+      (entradas) => {
+        if (!entradas.at(-1).isIntersecting) return;
         cerca.disconnect();
-        cargarMapa(mapa)
-          .then((img) => {
-            if (!vivo) return;
-            imagen = img;
-            armar();
-            ojo.observe(caja);
-            metro.observe(caja);
-            seguir();
-          })
-          .catch(() => {}); // sin el mapa queda el fondo negro; el texto de la sección no depende de él
+        ojo.observe(caja);
+        metro.observe(caja);
+        armar().catch(sinMapa);
       },
       { rootMargin: '150% 0px' },
     );

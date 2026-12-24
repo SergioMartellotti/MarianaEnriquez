@@ -8,12 +8,17 @@ export function crearTiempo() {
     cuadro = 0;
   };
   return {
+    // Devuelve cómo cancelarlo.
     luego(ms, hacer) {
       const reloj = setTimeout(() => {
         relojes.delete(reloj);
         hacer();
       }, ms);
       relojes.add(reloj);
+      return () => {
+        clearTimeout(reloj);
+        relojes.delete(reloj);
+      };
     },
     // Llama a `hacer` cada `ms`, a saltos, como una animación cuadro por cuadro.
     latir(ms, hacer) {

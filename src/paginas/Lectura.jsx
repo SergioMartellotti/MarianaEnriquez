@@ -56,20 +56,24 @@ export default function Lectura() {
   const fichaDelLibro = enlace(`libros/${libro.slug}`);
 
   return (
-    <article className="lectura" aria-labelledby="lectura-titulo">
-      {lectura.muestra && (
-        <p className="lectura-muestra">Texto de prueba: falta el fragmento, con permiso de la autora o de la editorial.</p>
-      )}
-      <h1 id="lectura-titulo">{libro.titulo}</h1>
-      <p className="lectura-de">
-        {lectura.que} ({libro.editorial}, {libro.anio}).
-      </p>
-      <div className="lectura-texto">
-        {lectura.parrafos.map((p) => <p key={p.slice(0, 32)}>{p}</p>)}
+    <article aria-labelledby="lectura-titulo">
+      <header className="pagina-cabeza">
+        <h1 id="lectura-titulo">{libro.titulo}</h1>
+        <p>
+          {lectura.que} ({libro.editorial}, {libro.anio}).
+        </p>
+        {lectura.muestra && (
+          <p className="lectura-muestra">Texto de prueba: falta el fragmento, con permiso de la autora o de la editorial.</p>
+        )}
+      </header>
+      <div className="lectura">
+        <div className="lectura-texto">
+          {lectura.parrafos.map((p) => <p key={p.slice(0, 32)}>{p}</p>)}
+        </div>
+        <p className="lectura-fin">
+          <a className="enlace-fuerte" href={fichaDelLibro}>Ver el libro</a>
+        </p>
       </div>
-      <p className="lectura-fin">
-        <a className="enlace-fuerte" href={fichaDelLibro}>Ver el libro</a>
-      </p>
 
       {createPortal(
         <>

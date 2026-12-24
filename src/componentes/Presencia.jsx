@@ -4,15 +4,18 @@ import { velas } from '../puntos/velas.js';
 
 // Una presencia: algo chico, de puntos, en el borde de arriba de un contenedor (que tiene que tener
 // `position: relative` y no cortar lo que sobresale). Hay dos: polillas y velas. Cada una
-// sabe cómo portarse; acá solo se les avisa cuándo se ven, dónde anda el puntero y si las tocan.
+// sabe cómo portarse; acá solo se les avisa cuándo aparecer, cuándo andan cerca de la pantalla,
+// dónde está el puntero y si las tocan.
 //
 // Es un adorno: no se lee con lector de pantalla, no recibe foco y no tapa enlaces (lo que queda
 // abajo se sigue pudiendo tocar).
 
 const presencias = { polillas, velas };
 
+const estaAdentro = (entradas) => entradas.at(-1).isIntersecting; // la última: pueden llegar varias juntas
+
 // `x` es el lugar sobre el borde, en %. Con `costado`, va en el borde derecho y `x` se cuenta de
-// arriba hacia abajo.
+// arriba hacia abajo. `demora` es lo que tarda en aparecer la primera vez.
 export default function Presencia({ tipo, x = 50, cuantas, costado = false, demora = 900 }) {
   const raiz = useRef(null);
   const zona = useRef(null);
@@ -54,23 +57,38 @@ export default function Presencia({ tipo, x = 50, cuantas, costado = false, demo
       for (const [evento, f] of Object.entries(punteros)) window.removeEventListener(evento, f);
     };
 
+    // Aparece una sola vez, cuando su lugar lleva un rato bien a la vista.
     let reloj = 0;
-    const ojo = new IntersectionObserver(
-      ([{ isIntersecting: aLaVista }]) => {
+    const estreno = new IntersectionObserver(
+      (entradas) => {
         clearTimeout(reloj);
-        if (aLaVista) {
-          escuchar();
-          reloj = setTimeout(presencia.entrar, demora);
-        } else {
-          dejarDeEscuchar();
-          presencia.salir();
-        }
+        if (!estaAdentro(entradas)) return;
+        reloj = setTimeout(() => {
+          estreno.disconnect();
+          presencia.entrar();
+        }, demora);
       },
       { rootMargin: '-6% 0px -10% 0px' },
     );
-    ojo.observe(area);
+    // Desde ahí está viva una pantalla antes y una después de verse. Si se frenara justo al salir, al
+    // arrastrar la barra se la vería pasar congelada.
+    const cercania = new IntersectionObserver(
+      (entradas) => {
+        if (estaAdentro(entradas)) {
+          escuchar();
+          presencia.seguir();
+        } else {
+          dejarDeEscuchar();
+          presencia.parar();
+        }
+      },
+      { rootMargin: '100% 0px' },
+    );
+    estreno.observe(area);
+    cercania.observe(area);
     return () => {
-      ojo.disconnect();
+      estreno.disconnect();
+      cercania.disconnect();
       clearTimeout(reloj);
       dejarDeEscuchar();
       presencia.cortar();

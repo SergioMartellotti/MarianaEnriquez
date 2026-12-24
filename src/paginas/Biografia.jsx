@@ -39,14 +39,14 @@ const bio = [
 export default function Biografia() {
   return (
     <div className="biografia">
-      <div className="fanzine fanzine-pagina">
+      <div className="fanzine">
         <div className="fanzine-hoja">
           <h1>Biografía</h1>
           <figure className="fanzine-foto fanzine-foto-grande">
             <Xerox
               src={fotos.pensativa.src}
               alt={fotos.pensativa.alt}
-              ancho={520}
+              ancho={574}
               tinta="#0d0c0b"
               papel={null}
               negro={0.12}

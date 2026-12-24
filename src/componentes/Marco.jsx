@@ -1,19 +1,46 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { creditos, paginas } from '../datos/sitio.js';
 import { enlace } from '../ruta.js';
 import Presencia from './Presencia.jsx';
 
 export function Encabezado({ actual, aOscuras, alternarLuz }) {
   const [abierto, setAbierto] = useState(false);
+  const boton = useRef(null);
 
-  useEffect(() => setAbierto(false), [actual]);
+  // En pantallas angostas el menú tapa la página: se cierra al cambiar de página (también con la
+  // flecha de volver) y al tocar cualquiera de sus links, aunque sea el de la página en la que se está.
+  useEffect(() => {
+    const cerrar = () => setAbierto(false);
+    window.addEventListener('hashchange', cerrar);
+    return () => window.removeEventListener('hashchange', cerrar);
+  }, []);
+
+  const conClic = (e) => e.target.closest('a') && setAbierto(false);
+
+  const conTecla = (e) => {
+    if (e.key !== 'Escape' || !abierto) return;
+    e.stopPropagation(); // que no termine también el corte de luz
+    setAbierto(false);
+    boton.current.focus();
+  };
+
+  // Si el foco sigue de largo hacia el contenido, el menú no puede quedar encima.
+  const conFocoAfuera = (e) => {
+    if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setAbierto(false);
+  };
 
   return (
-    <header className={`encabezado ${abierto ? 'menu-abierto' : ''}`}>
+    <header
+      className={`encabezado ${abierto ? 'menu-abierto' : ''}`}
+      onClick={conClic}
+      onKeyDown={conTecla}
+      onBlur={conFocoAfuera}
+    >
       <a className="encabezado-marca marca" href={enlace('')} aria-label="Mariana Enriquez, inicio">
         Mariana Enriquez
       </a>
       <button
+        ref={boton}
         type="button"
         className="menu-boton"
         aria-expanded={abierto}

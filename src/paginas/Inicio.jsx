@@ -11,10 +11,17 @@ import { PanelIlustrado } from './Secciones.jsx';
 // El inicio es un pantallazo: de cada tema muestra una sola cosa e invita a su página, donde está
 // todo. Qué se muestra se elige en `inicio`, en datos/sitio.js.
 
+// Baja a los libros. El foco va con la vista: si se quedara en el botón, el Tab siguiente volvería arriba.
+function bajar() {
+  const libros = document.getElementById('libros');
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  libros.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' });
+  libros.focus({ preventScroll: true });
+}
+
 // Portada como el frente de una remera de banda: el nombre arriba y, debajo, su retrato hecho de
 // puntos sueltos. Al pasar el puntero los puntos se corren, chocan y vuelven.
 function Portada() {
-  const bajar = () => document.getElementById('libros')?.scrollIntoView({ behavior: 'smooth' });
   return (
     <section className="portada" aria-labelledby="portada-nombre">
       <RetratoPuntos {...retratos.pentagrama} className="portada-marco" />
@@ -61,7 +68,7 @@ function Destacado({ libro }) {
 
 function Libros() {
   return (
-    <section id="libros" className="seccion seccion-libros" aria-labelledby="libros-titulo">
+    <section id="libros" tabIndex={-1} className="seccion seccion-libros" aria-labelledby="libros-titulo">
       <header className="seccion-cabeza">
         <h2 id="libros-titulo">Libros</h2>
         <p>Novelas, cuentos y crónicas, de 1995 a hoy. Traducidos a más de treinta idiomas.</p>

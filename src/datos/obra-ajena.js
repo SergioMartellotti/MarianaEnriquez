@@ -19,7 +19,7 @@ export const adaptaciones = [
       'Ema, una médica recién jubilada, puede ver a los muertos. Cuando llega su sobrina Julie y matan a tres adolescentes en Piedrabuena, los fantasmas que ella cargaba sola empiezan a aparecerse en todo el barrio.',
     resumen: 'Ema, una médica recién jubilada, puede ver a los muertos. Los fantasmas que cargaba sola empiezan a aparecerse en todo el barrio.',
     youtube: '2IEsP8uhUBY',
-    enlace: 'https://www.netflix.com/search?q=Mis%20muertos%20tristes',
+    enlace: 'https://www.netflix.com/title/81776737',
     libro: 'un-lugar-soleado-para-gente-sombria',
   },
   {

@@ -31,16 +31,18 @@ export default function Libro({ libro }) {
         <p className="libro-volver">
           <a href={enlace('libros')}>Todos los libros</a>
         </p>
+        <header className="libro-cabeza">
+          <h1 id="libro-titulo">{libro.titulo}</h1>
+          {libro.subtitulo && <p className="libro-subtitulo">{libro.subtitulo}</p>}
+          <p className="libro-tipo">
+            {TIPOS[libro.tipo].singular}, {libro.anio}
+          </p>
+        </header>
         <div className="libro-tapa con-presencia">
           <Tapa libro={libro} carga="eager" />
           {presencias[libro.slug] && <Presencia {...presencias[libro.slug]} />}
         </div>
         <div className="libro-texto">
-          <p className="libro-tipo">
-            {TIPOS[libro.tipo].singular}, {libro.anio}
-          </p>
-          <h1 id="libro-titulo">{libro.titulo}</h1>
-          {libro.subtitulo && <p className="libro-subtitulo">{libro.subtitulo}</p>}
           {libro.sinopsis.map((p) => <p key={p.slice(0, 24)} className="libro-sinopsis">{p}</p>)}
 
           {libro.cuentos && (

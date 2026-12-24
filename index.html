@@ -21,6 +21,11 @@
     <meta property="og:image:alt" content="Mariana Enriquez, en letra gótica, sobre su retrato hecho de puntos blancos y rojos." />
     <meta property="og:locale" content="es_AR" />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- Las letras del nombre, los títulos y el texto se piden junto con la página. Si esperaran al
+         CSS, lo primero que se vería sería Georgia y todo saltaría al cambiar de letra. -->
+    <link rel="preload" href="/node_modules/@fontsource/unifrakturmaguntia/files/unifrakturmaguntia-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource-variable/grenze-gotisch/files/grenze-gotisch-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource/grenze/files/grenze-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icono.png" />
     <script type="application/ld+json">

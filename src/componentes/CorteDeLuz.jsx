@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { atraerPolillas } from '../puntos/polillas.js';
 
 // «Corte de luz»: guiño a los apagones del verano de 1989 de «Ese verano a oscuras» y
@@ -7,6 +7,7 @@ import { atraerPolillas } from '../puntos/polillas.js';
 // polillas. Escape la apaga.
 export default function CorteDeLuz({ cerrar }) {
   const capa = useRef(null);
+  const [tactil] = useState(() => window.matchMedia('(pointer: coarse)').matches);
 
   useEffect(() => {
     const el = capa.current;
@@ -42,7 +43,7 @@ export default function CorteDeLuz({ cerrar }) {
     <>
       <div ref={capa} className="corte-de-luz" aria-hidden="true" />
       <div className="corte-aviso" role="status">
-        <p>Se cortó la luz. Mové el cursor para alumbrar.</p>
+        <p>Se cortó la luz. {tactil ? 'Tocá la pantalla' : 'Mové el cursor'} para alumbrar.</p>
         <button type="button" onClick={cerrar}>Que vuelva la luz</button>
       </div>
     </>

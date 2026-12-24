@@ -27,8 +27,12 @@
   --nombre-espacio: 0;
 
   --ancho: 1240px;
-  --margen: clamp(20px, 4.5vw, 56px);
+  /* Con el teléfono acostado, el margen nunca es menor que la muesca de la pantalla. */
+  --margen: max(clamp(20px, 4.5vw, 56px), env(safe-area-inset-left), env(safe-area-inset-right));
   --alto-encabezado: 64px;
+  /* Del encabezado al título de la página. Es la misma medida en todas, para que el título no salte
+     al pasar de una a otra. */
+  --aire-titulo: clamp(56px, 8vw, 110px);
 
   /* Escala tipográfica (Bringhurst): 15 · 17 · 19 · 22 · 28 · 36 · 48 · 64 · 88 */
   --t-chica: 0.9375rem;
@@ -39,6 +43,11 @@
   --t-h3: clamp(1.75rem, 1.2rem + 1.8vw, 2.25rem);
   --t-h2: clamp(3rem, 1.6rem + 5vw, 5.5rem);
   --t-h1: clamp(3.25rem, 1.8rem + 6vw, 6.5rem);
+
+  /* Hasta dónde llega un renglón: unas 72 letras de Grenze. En em sirve para un párrafo de cualquier
+     tamaño; la columna es lo mismo con la letra de leer. */
+  --renglon: 26em;
+  --columna: calc(26 * var(--t-mayor));
 
   color-scheme: dark;
 }
@@ -53,6 +62,8 @@ html {
   background: var(--tinta);
   scroll-padding-top: calc(var(--alto-encabezado) + 16px);
   -webkit-text-size-adjust: 100%;
+  /* El destello al tocar un link en el celular, en el rojo del sitio y no en el celeste de fábrica. */
+  -webkit-tap-highlight-color: rgb(208 20 44 / 0.35);
 }
 
 body {
@@ -73,6 +84,7 @@ body {
 img {
   display: block;
   max-width: 100%;
+  height: auto;
 }
 
 a {
@@ -93,6 +105,11 @@ h3 {
   font-weight: 700;
   line-height: 0.95;
   text-wrap: balance;
+}
+
+/* El título de cada página, del mismo tamaño en todas (el de la portada tiene el suyo). */
+h1 {
+  font-size: var(--t-h1);
 }
 
 p {
@@ -137,7 +154,8 @@ button {
   top: 12px;
 }
 
-main:focus {
+main:focus,
+.seccion-libros:focus {
   outline: none;
 }
 
@@ -174,6 +192,7 @@ main:focus {
 
 .encabezado-marca {
   flex: none;
+  padding-block: 12px;
   font-size: 1.75rem;
   text-decoration: none;
   white-space: nowrap;
@@ -217,6 +236,7 @@ main:focus {
 }
 
 .luz-boton {
+  position: relative;
   flex: none;
   padding: 7px 12px;
   border: 1px solid rgb(236 230 218 / 0.24);
@@ -225,16 +245,30 @@ main:focus {
   transition: border-color 160ms ease, color 160ms ease;
 }
 
-.luz-boton:hover,
+/* Más lugar para el dedo sin agrandar el recuadro. */
+.luz-boton::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
 .luz-boton[aria-pressed='true'] {
   border-color: var(--labial);
   color: var(--hueso);
 }
 
+/* Solo con mouse: en el celular quedaría encendido después de tocarlo. */
+@media (hover: hover) {
+  .luz-boton:hover {
+    border-color: var(--labial);
+    color: var(--hueso);
+  }
+}
+
 .menu-boton {
   display: none;
-  margin-left: auto;
-  padding: 8px 4px;
+  margin: 0 -4px 0 auto;
+  padding: 10px 8px;
   font-size: var(--t-menor);
 }
 
@@ -285,6 +319,17 @@ main:focus {
 
   .luz-boton {
     padding: 6px 8px;
+  }
+}
+
+/* Los celulares más chicos, o la página muy ampliada: que «Corte de luz» no se salga. */
+@media (max-width: 350px) {
+  .encabezado {
+    gap: 6px;
+  }
+
+  .encabezado-marca {
+    font-size: 1.15rem;
   }
 }
 
@@ -533,6 +578,31 @@ main:focus {
   }
 }
 
+/* ——— Páginas ———
+   La cabeza (el título y su presentación) es igual en todas. La biografía y la ficha de libro, que
+   tienen fondo propio, arman la suya con la misma medida. */
+
+.pagina-cabeza,
+.pagina-cuerpo {
+  max-width: calc(var(--ancho) + 2 * var(--margen));
+  margin-inline: auto;
+  padding-inline: var(--margen);
+}
+
+.pagina-cabeza {
+  padding-top: var(--aire-titulo);
+}
+
+.pagina-cabeza p {
+  max-width: 52ch;
+  margin: 18px 0 0;
+  color: var(--hueso-suave);
+}
+
+.pagina-cuerpo {
+  margin-top: clamp(32px, 5vw, 56px);
+}
+
 /* ——— Secciones ——— */
 
 .seccion {
@@ -550,7 +620,6 @@ main:focus {
   margin-bottom: clamp(36px, 5vw, 64px);
 }
 
-.seccion-cabeza h1,
 .seccion-cabeza h2 {
   font-size: var(--t-h2);
 }
@@ -614,6 +683,8 @@ main:focus {
 
 .ficha dd {
   margin: 0;
+  max-width: var(--renglon);
+  text-wrap: balance;
 }
 
 @media (max-width: 520px) {
@@ -649,14 +720,18 @@ main:focus {
 
 .destacado-fondo {
   position: absolute;
-  inset: -10%;
+  inset: -80px;
   z-index: -1;
   background-size: cover;
   background-position: center;
   filter: blur(42px) saturate(1.2) brightness(0.42);
-  /* La luz de la tapa queda detrás de la tapa: del lado del texto el fondo es negro, así no se
-     enturbia con las tapas claras y la letra se lee. */
-  mask-image: linear-gradient(90deg, #000 34%, transparent 62%);
+  /* La luz de la tapa se apaga justo donde empieza el texto: más allá, una tapa clara enturbia el
+     fondo y la letra roja no se lee. */
+  mask-image: linear-gradient(90deg, #000 32%, transparent 55%);
+}
+
+.destacado-texto p {
+  max-width: var(--renglon);
 }
 
 .destacado-tapa .tapa {
@@ -689,19 +764,20 @@ main:focus {
     grid-template-columns: 1fr;
   }
 
+  /* Acá el texto va debajo: lo que sobresale el fondo, más el alto de la tapa apaisada. */
   .destacado-fondo {
-    mask-image: linear-gradient(180deg, #000 28%, transparent 52%);
+    mask-image: linear-gradient(180deg, #000 40vw, transparent calc(80px + 62vw));
   }
 }
 
 .filtros {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 24px;
+  gap: 0 24px;
 }
 
 .filtros button {
-  padding-block: 6px;
+  padding-block: 9px;
   color: var(--ceniza);
   font-size: var(--t-menor);
   text-decoration: underline;
@@ -829,7 +905,8 @@ main:focus {
 .tapa-tipografica-pie {
   font-size: 5.5cqi;
   font-weight: 600;
-  color: var(--sangre);
+  /* Un rojo más oscuro que la sangre: sobre el grano del papel, la letra chica no se leía. */
+  color: color-mix(in srgb, var(--sangre) 75%, #000);
 }
 
 /* ——— Adaptaciones ——— */
@@ -911,6 +988,7 @@ main:focus {
 }
 
 .serie-sinopsis {
+  max-width: var(--renglon);
   font-size: var(--t-mayor);
   line-height: 1.45;
 }
@@ -999,6 +1077,10 @@ main:focus {
   margin-bottom: 12px;
 }
 
+.pelicula-texto > p {
+  max-width: var(--renglon);
+}
+
 .pelicula .ficha {
   margin: 0;
   font-size: var(--t-menor);
@@ -1064,15 +1146,15 @@ main:focus {
   justify-content: center;
 }
 
+/* Hasta 440 px de alto. Se pone el ancho, con la proporción de cada tapa (la da Tapa.jsx), para que
+   el lugar ya esté guardado antes de que cargue la imagen. */
 .ilustrado-tapa .tapa {
-  max-height: 440px;
-  width: auto;
+  width: min(100%, var(--proporcion, 0.667) * 440px);
   box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.75);
 }
 
 .ilustrado-tapa .tapa-apaisada {
   width: 100%;
-  max-height: none;
 }
 
 .ilustrado h2,
@@ -1084,6 +1166,7 @@ main:focus {
 
 .ilustrado-libro {
   font-size: var(--t-mayor);
+  text-wrap: balance;
 }
 
 .ilustrado-libro a {
@@ -1127,17 +1210,15 @@ main:focus {
     order: 0;
   }
 
-  .ilustrado-tapa .tapa {
-    max-height: 340px;
+  .ilustrado-tapa .tapa:not(.tapa-apaisada) {
+    width: min(100%, var(--proporcion, 0.667) * 340px);
   }
 }
 
 /* ——— Fanzine: papel de fotocopia y tóner ——— */
 
 .fanzine {
-  max-width: none;
-  margin-top: clamp(130px, 12vw, 170px);
-  padding: clamp(48px, 8vw, 110px) var(--margen);
+  padding: var(--aire-titulo) var(--margen) clamp(48px, 8vw, 110px);
   position: relative;
   isolation: isolate;
   background-color: var(--papel);
@@ -1159,7 +1240,7 @@ main:focus {
 
 .fanzine-hoja {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-columns: minmax(40%, 1fr) minmax(0, var(--columna));
   grid-template-areas:
     'titulo titulo'
     'foto texto';
@@ -1168,11 +1249,8 @@ main:focus {
   margin-inline: auto;
 }
 
-.fanzine h1,
-.fanzine h2 {
+.fanzine h1 {
   grid-area: titulo;
-  font-size: var(--t-h2);
-  color: var(--toner);
 }
 
 .fanzine-foto {
@@ -1189,9 +1267,10 @@ main:focus {
   background: rgb(255 255 255 / 0.12);
 }
 
+/* La proporción de la foto de la biografía: si se cambia por una vertical, cambiarla también acá. */
 .fanzine-foto .xerox-cargando {
   display: block;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 5 / 4;
 }
 
 .fanzine-foto .xerox-respaldo {
@@ -1207,7 +1286,7 @@ main:focus {
 
 .fanzine-texto {
   grid-area: texto;
-  max-width: 62ch;
+  max-width: var(--renglon);
   font-size: var(--t-mayor);
   line-height: 1.5;
 }
@@ -1225,9 +1304,6 @@ main:focus {
   margin-top: 0;
 }
 
-.fanzine-pagina {
-  margin-top: 0;
-}
 
 /* En la biografía larga la foto acompaña la lectura en vez de quedarse arriba. */
 .fanzine-foto-grande {
@@ -1255,7 +1331,6 @@ main:focus {
 
 /* ——— Premios ——— */
 
-.seccion-premios h1,
 .seccion-premios h2 {
   font-size: var(--t-h2);
   margin-bottom: clamp(32px, 5vw, 56px);
@@ -1463,13 +1538,26 @@ main:focus {
   color: var(--hueso-suave);
 }
 
+/* En el celular, cada link con el alto de un dedo. */
+@media (max-width: 960px) {
+  .pie-menu ul {
+    row-gap: 0;
+    margin-block: -8px;
+  }
+
+  .pie-menu a {
+    display: block;
+    padding-block: 8px;
+  }
+}
+
 .pie-menu a:hover {
   color: var(--hueso);
 }
 
 .pie-creditos {
   grid-area: creditos;
-  max-width: 72ch;
+  max-width: var(--renglon);
   font-size: var(--t-chica);
   color: var(--ceniza);
 }
@@ -1494,21 +1582,8 @@ main:focus {
 
 /* ——— Página de obra completa ——— */
 
-.pagina-cabeza {
-  max-width: calc(var(--ancho) + 2 * var(--margen));
-  margin-inline: auto;
-  padding: clamp(56px, 8vw, 110px) var(--margen) 0;
-}
-
-.pagina-cabeza h1 {
-  font-size: var(--t-h1);
-  margin-bottom: 18px;
-}
-
-.pagina-cabeza p {
-  max-width: 52ch;
-  color: var(--hueso-suave);
-  margin-bottom: 28px;
+.pagina-cabeza .filtros {
+  margin-top: 28px;
 }
 
 .gira {
@@ -1516,9 +1591,6 @@ main:focus {
   grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
   gap: clamp(32px, 6vw, 96px);
   align-items: start;
-  max-width: calc(var(--ancho) + 2 * var(--margen));
-  margin: clamp(32px, 5vw, 56px) auto 0;
-  padding-inline: var(--margen);
 }
 
 .gira-lista {
@@ -1565,11 +1637,11 @@ main:focus {
   color: var(--ceniza);
 }
 
-.gira-lista a[aria-current='true'] {
+.gira-lista .senalado {
   border-left-color: var(--labial);
 }
 
-.gira-lista a[aria-current='true'] .gira-titulo,
+.gira-lista .senalado .gira-titulo,
 .gira-lista a:hover .gira-titulo {
   color: var(--hueso);
 }
@@ -1608,12 +1680,23 @@ main:focus {
     grid-template-areas:
       'anio titulo tapa'
       'anio dato tapa';
-    column-gap: 16px;
   }
 
   .gira-sin-ficha {
     grid-template-columns: 3rem minmax(0, 1fr);
+  }
+
+  /* Acá no hay una tapa al costado que diga cuál está señalado: todos los títulos van iguales y la
+     lista se alinea con el margen, sin el lugar de la barra roja. */
+  .gira-lista > li > a,
+  .gira-sin-ficha {
     column-gap: 16px;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .gira-lista a .gira-titulo {
+    color: var(--hueso);
   }
 
   .gira-miniatura {
@@ -1661,6 +1744,14 @@ main:focus {
   grid-area: auto;
 }
 
+@media (max-width: 820px) {
+  .traducciones li {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 16px;
+    padding-left: 0;
+  }
+}
+
 /* ——— Ficha de libro ——— */
 
 .libro {
@@ -1676,26 +1767,39 @@ main:focus {
   z-index: -1;
   background-size: cover;
   background-position: center;
-  filter: blur(48px) saturate(1.25) brightness(0.4);
+  filter: blur(48px) saturate(1.25) brightness(0.22);
   mask-image: linear-gradient(to bottom, #000 45%, transparent);
 }
 
 .libro-cuerpo {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  grid-template-rows: var(--aire-titulo) auto 1fr;
   grid-template-areas:
     'volver volver'
+    'tapa cabeza'
     'tapa texto';
-  gap: 28px clamp(32px, 6vw, 96px);
+  column-gap: clamp(32px, 6vw, 96px);
   max-width: calc(var(--ancho) + 2 * var(--margen));
   margin-inline: auto;
-  padding: 40px var(--margen) 0;
+  padding: 0 var(--margen);
 }
 
+/* Ocupa el aire que en las otras páginas queda vacío: así el título cae a la misma altura. */
 .libro-volver {
   grid-area: volver;
+  align-self: center;
   margin: 0;
   font-size: var(--t-menor);
+}
+
+.libro-volver a {
+  display: block;
+  padding-block: 10px;
+}
+
+.libro-cabeza {
+  grid-area: cabeza;
 }
 
 .libro-tapa {
@@ -1712,26 +1816,22 @@ main:focus {
 
 .libro-texto {
   grid-area: texto;
-  max-width: 66ch;
-  padding-top: clamp(0px, 4vw, 48px);
-}
-
-.libro-tipo {
-  margin-bottom: 10px;
-  color: var(--labial-vivo);
-  font-weight: 600;
-  font-size: var(--t-menor);
-}
-
-.libro h1 {
-  font-size: var(--t-h1);
-  margin-bottom: 14px;
+  max-width: var(--columna);
 }
 
 .libro-subtitulo {
+  margin: 14px 0 0;
   font-size: var(--t-sub);
   font-style: italic;
+  line-height: 1.25;
   color: var(--hueso-suave);
+}
+
+.libro-tipo {
+  margin: 16px 0 0;
+  color: var(--hueso-suave);
+  font-weight: 600;
+  font-size: var(--t-menor);
 }
 
 .libro-sinopsis {
@@ -1810,8 +1910,10 @@ main:focus {
 @media (max-width: 820px) {
   .libro-cuerpo {
     grid-template-columns: 1fr;
+    grid-template-rows: var(--aire-titulo);
     grid-template-areas:
       'volver'
+      'cabeza'
       'tapa'
       'texto';
   }
@@ -1820,6 +1922,7 @@ main:focus {
     position: relative;
     top: 0;
     max-width: 300px;
+    margin-top: 28px;
   }
 }
 
@@ -1828,12 +1931,11 @@ main:focus {
 .perdida {
   max-width: 760px;
   margin: 0 auto;
-  padding: clamp(90px, 16vh, 180px) var(--margen) 0;
+  padding: var(--aire-titulo) var(--margen) 0;
   text-align: center;
 }
 
 .perdida h1 {
-  font-size: var(--t-h1);
   margin-bottom: 24px;
 }
 
@@ -1890,7 +1992,7 @@ main:focus {
 .corte-aviso {
   position: fixed;
   left: 50%;
-  bottom: 22px;
+  bottom: calc(22px + env(safe-area-inset-bottom));
   z-index: 70;
   display: flex;
   flex-wrap: wrap;
@@ -1915,6 +2017,9 @@ main:focus {
 
 .corte-aviso button,
 .corte-aviso a {
+  /* Más lugar para el dedo, sin agrandar el aviso: en la lectura es la única salida. */
+  margin: -11px -12px;
+  padding: 11px 12px;
   color: var(--hueso);
   text-decoration: underline;
   text-decoration-color: var(--labial);
@@ -1927,29 +2032,23 @@ main:focus {
    últimos renglones hasta la luz. */
 
 .lectura {
-  max-width: calc(36em + 2 * var(--margen));
-  margin-inline: auto;
-  padding: clamp(56px, 9vw, 120px) var(--margen) max(40vh, 200px);
+  max-width: calc(var(--columna) + 2 * var(--margen));
+  margin: clamp(40px, 7vw, 72px) auto 0;
+  padding: 0 var(--margen) max(40vh, 200px);
 }
 
-.lectura-muestra {
-  display: inline-block;
-  margin: 0 0 32px;
+/* Sin lugar para la sangría, la columna se alinea con el título. */
+@media (max-width: 1000px) {
+  .lectura {
+    margin-inline: 0;
+  }
+}
+
+.pagina-cabeza .lectura-muestra {
+  width: fit-content;
   padding: 7px 12px;
   border: 1px solid var(--labial);
   font-size: var(--t-chica);
-  color: var(--hueso-suave);
-}
-
-.lectura h1 {
-  margin: 0 0 12px;
-  font-size: var(--t-h2);
-  line-height: 0.95;
-}
-
-.lectura-de {
-  margin: 0 0 clamp(40px, 7vw, 72px);
-  color: var(--hueso-suave);
 }
 
 .lectura-texto p {

@@ -5,8 +5,12 @@
 // tapa: imagen en public/img/tapas/<slug>.jpg; si falta, el sitio dibuja una tapa tipográfica.
 // Bajadas de Anagrama, Penguin Random House, Open Library y Páginas de Espuma (cubiertas para
 // prensa). Antes de publicar conviene confirmar el permiso con las editoriales.
+// medidas: ancho y alto de la tapa en píxeles, para guardarle el lugar mientras carga.
+// La lista del celular usa una versión de 240 px de ancho, en public/img/tapas/chicas/<slug>.webp;
+// si falta, se usa la grande.
 
 const local = (slug) => `${import.meta.env.BASE_URL}img/tapas/${slug}.jpg`;
+export const tapaChica = ({ slug }) => `${import.meta.env.BASE_URL}img/tapas/chicas/${slug}.webp`;
 const fichaAnagrama = (ruta) => `https://www.anagrama-ed.es/libro/${ruta}`;
 
 export const TIPOS = {
@@ -29,6 +33,7 @@ export const libros = [
     editorial: 'Anagrama (Intervenciones)',
     ilustrador: 'Santiago Caruso',
     tapa: local('nunca-cruces-ese-umbral'),
+    medidas: [719, 509],
     apaisada: true,
     paginas: 112,
     sinopsis: [
@@ -44,6 +49,7 @@ export const libros = [
     tipo: 'ensayo',
     editorial: 'Páginas de Espuma',
     tapa: local('conversacion-con-la-oscuridad'),
+    medidas: [720, 1106],
     paginas: 272,
     enlace: 'https://paginasdeespuma.com/libro/conversacion-con-la-oscuridad/',
     sinopsis: [
@@ -58,6 +64,7 @@ export const libros = [
     tipo: 'cuentos',
     editorial: 'Anagrama',
     tapa: local('un-lugar-soleado-para-gente-sombria'),
+    medidas: [719, 1130],
     sinopsis: [
       'Doce cuentos de horror. Una mujer convive con los fantasmas de un barrio periférico de Buenos Aires, entre ellos el de su madre. Una periodista investiga la muerte de una chica en un hotel de Los Ángeles. Unos chicos de ojos negros persiguen a los voluntarios de un comedor.',
       'Ganó el World Fantasy Award a la mejor colección en 2025, y de sus páginas salió la serie Mis muertos tristes.',
@@ -78,6 +85,7 @@ export const libros = [
     editorial: 'Salamandra Graphic',
     ilustrador: 'Lucas Nine',
     tapa: local('las-cosas-que-perdimos-en-el-fuego-novela-grafica'),
+    medidas: [322, 450],
     paginas: 104,
     sinopsis: [
       'Lucas Nine adapta cuatro cuentos del libro de 2016 en una novela gráfica a todo color, con fotografías reales metidas dentro del dibujo.',
@@ -94,6 +102,7 @@ export const libros = [
     editorial: 'Libros del Zorro Rojo',
     ilustrador: 'Dr. Alderete',
     tapa: local('el-ano-de-la-rata'),
+    medidas: [378, 500],
     paginas: 160,
     sinopsis: [
       'Una crónica a dos voces del año de la pandemia. Dr. Alderete dibujó primero y ella escribió después: casi sesenta textos breves sobre noventa imágenes en magenta, verde y negro.',
@@ -107,6 +116,7 @@ export const libros = [
     tipo: 'cronica',
     editorial: 'Anagrama (edición de Leila Guerriero)',
     tapa: local('el-otro-lado'),
+    medidas: [720, 1128],
     sinopsis: [
       'Su periodismo reunido: perfiles de los escritores y músicos que la marcaron, de Mary Shelley y Lovecraft a Bowie, Nick Cave y los Manic Street Preachers, y textos personales sobre sus comienzos, el deseo y la decisión de no ser madre.',
     ],
@@ -119,6 +129,7 @@ export const libros = [
     tipo: 'novela',
     editorial: 'Anagrama',
     tapa: local('nuestra-parte-de-noche'),
+    medidas: [720, 1131],
     paginas: 672,
     sinopsis: [
       'Durante la dictadura, un padre y un hijo cruzan la Argentina en auto rumbo a Misiones. Juan es médium de la Orden, una sociedad secreta que invoca a la Oscuridad para alcanzar la vida eterna, y sabe que Gaspar heredó su don.',
@@ -136,6 +147,7 @@ export const libros = [
     editorial: 'Páginas de Espuma',
     ilustrador: 'Helia Toledo',
     tapa: local('ese-verano-a-oscuras'),
+    medidas: [720, 800],
     paginas: 72,
     sinopsis: [
       'El verano de 1989: calor, cortes de luz e hiperinflación. Dos amigas adolescentes se obsesionan con los asesinos en serie. Un cuento largo, en fragmentos, acompañado por las ilustraciones de Helia Toledo.',
@@ -150,6 +162,7 @@ export const libros = [
     tipo: 'cronica',
     editorial: 'Ediciones UDP y Anagrama',
     tapa: local('la-hermana-menor'),
+    medidas: [720, 1127],
     sinopsis: [
       'Un retrato de Silvina Ocampo, la hermana menor de Victoria, la mujer de Bioy Casares, la amiga de Borges, y la autora de algunos de los cuentos más crueles de la literatura argentina.',
     ],
@@ -163,6 +176,7 @@ export const libros = [
     tipo: 'cronica',
     editorial: 'Galerna y Anagrama',
     tapa: local('alguien-camina-sobre-tu-tumba'),
+    medidas: [719, 1132],
     sinopsis: [
       'Crónicas de sus visitas a cementerios de cuatro continentes: tumbas célebres, leyendas locales, flores de plástico y recuerdos de familia.',
     ],
@@ -187,6 +201,7 @@ export const libros = [
     tipo: 'cuentos',
     editorial: 'Anagrama',
     tapa: local('las-cosas-que-perdimos-en-el-fuego'),
+    medidas: [719, 1130],
     sinopsis: [
       'Doce cuentos en los que el horror sale de la vida diaria: un chico que duerme en la calle en Constitución, una casa que se traga a una nena, un río negro de basura que devuelve lo que le tiraron, mujeres que se prenden fuego.',
       'Es el libro que la hizo conocida en el mundo.',
@@ -218,6 +233,7 @@ export const libros = [
     tipo: 'cuentos',
     editorial: 'Emecé y Anagrama',
     tapa: local('los-peligros-de-fumar-en-la-cama'),
+    medidas: [719, 1131],
     sinopsis: [
       'Su primer libro de cuentos: una angelita desenterrada que sigue a la narradora, chicas que juegan a la ouija con los desaparecidos, un carrito que trae la mala suerte a un barrio entero.',
       'En inglés fue finalista del International Booker en 2021, y dos de sus cuentos son la base de la película La virgen de la tosquera.',
@@ -240,6 +256,7 @@ export const libros = [
     tipo: 'novela',
     editorial: 'Emecé y Anagrama',
     tapa: local('como-desaparecer-completamente'),
+    medidas: [719, 1130],
     sinopsis: [
       'Matías tiene dieciséis años y vive en un suburbio después de la crisis. Su hermano se fue a Barcelona y le dejó unos diarios llenos de Kurt Cobain, Nick Cave y Suede. Un paquete de cocaína le abre una salida que lo hunde todavía más.',
     ],
@@ -252,6 +269,7 @@ export const libros = [
     tipo: 'novela',
     editorial: 'Espasa Calpe y Anagrama',
     tapa: local('bajar-es-lo-peor'),
+    medidas: [719, 1130],
     sinopsis: [
       'Su primera novela, escrita a los diecinueve años. Facundo, Narval y Carolina en el Buenos Aires nocturno de los noventa: drogas, pesadillas y un amor que se parece a una condena.',
       'Tiene algo de historia de vampiros, aunque no aparezca ninguno. Estuvo años sin reeditarse y se volvió un libro de culto.',

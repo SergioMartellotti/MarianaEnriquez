@@ -1,5 +1,6 @@
 // Convierte un mapa de luz en puntos sueltos. Cada archivo de public/img/puntos tiene dos mitades
 // en grises: arriba la luz clara (la cara, el pelo) y abajo la roja (los paneles de atrás).
+// Corre fuera de la página (ver sembrar.js): acá no puede haber nada que dependa del documento.
 
 const PISO = 0.055; // menos luz que esto es negro
 const TECHO = 0.88; // con más luz que esto, un punto queda pegado al otro
@@ -25,33 +26,34 @@ const SANGRE = enteroDe(146, 16, 31);
 
 const mapas = new Map();
 
+async function abrirMapa(src) {
+  const respuesta = await fetch(src);
+  if (!respuesta.ok) throw new Error(`No se pudo cargar ${src}`);
+  return createImageBitmap(await respuesta.blob());
+}
+
 export function cargarMapa(src) {
   if (!mapas.has(src)) {
-    const promesa = new Promise((listo, fallo) => {
-      const img = new Image();
-      img.onload = () => listo(img);
-      img.onerror = () => {
-        mapas.delete(src);
-        fallo(new Error(`No se pudo cargar ${src}`));
-      };
-      img.src = src;
-    });
+    const promesa = abrirMapa(src);
+    promesa.catch(() => mapas.delete(src));
     mapas.set(src, promesa);
   }
   return mapas.get(src);
 }
 
+const nuevoLienzo = (ancho, alto) =>
+  typeof OffscreenCanvas === 'function'
+    ? new OffscreenCanvas(ancho, alto)
+    : Object.assign(document.createElement('canvas'), { width: ancho, height: alto });
+
 // Las dos luces del mapa, al tamaño en celdas que ocupa el retrato.
 function leerLuces(mapa, cols, filas) {
-  const lienzo = document.createElement('canvas');
-  lienzo.width = cols;
-  lienzo.height = filas * 2;
-  const ctx = lienzo.getContext('2d', { willReadFrequently: true });
+  const ctx = nuevoLienzo(cols, filas * 2).getContext('2d', { willReadFrequently: true });
   ctx.imageSmoothingQuality = 'high';
-  const mitad = mapa.naturalHeight / 2;
-  const altoFuente = Math.min(mitad, (filas / cols) * mapa.naturalWidth);
-  ctx.drawImage(mapa, 0, 0, mapa.naturalWidth, altoFuente, 0, 0, cols, filas);
-  ctx.drawImage(mapa, 0, mitad, mapa.naturalWidth, altoFuente, 0, filas, cols, filas);
+  const mitad = mapa.height / 2;
+  const altoFuente = Math.min(mitad, (filas / cols) * mapa.width);
+  ctx.drawImage(mapa, 0, 0, mapa.width, altoFuente, 0, 0, cols, filas);
+  ctx.drawImage(mapa, 0, mitad, mapa.width, altoFuente, 0, filas, cols, filas);
   return ctx.getImageData(0, 0, cols, filas * 2).data;
 }
 

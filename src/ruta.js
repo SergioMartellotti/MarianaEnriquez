@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 // Rutas con «#» para que funcione en GitHub Pages sin configuración extra:
-//   #/agenda   #/proyectos/malena-azul   #/videos?v=CÓDIGO&c=armonia
+//   #/biografia   #/libros   #/libros/nuestra-parte-de-noche
 const leer = () => {
   const crudo = window.location.hash.replace(/^#\/?/, '');
   const [camino, consulta = ''] = crudo.split('?');

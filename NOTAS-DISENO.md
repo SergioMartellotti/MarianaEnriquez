@@ -23,21 +23,27 @@ de thrash** fotocopiada para un **fanzine**, la escena punk en la que ella se fo
   - Con «reducir movimiento» quedan quietos.
   - Cada retrato baja su mapa y siembra sus puntos recién cuando se acerca a la pantalla: el de la cita no le suma
     peso ni trabajo a la carga del inicio.
-  - El cálculo está en `src/puntos/simulacion.js` (solo mueve los puntos despiertos) y la conversión de imagen a puntos,
-    en `src/puntos/muestreo.js`. Cada archivo de `public/img/puntos/` guarda la luz clara en la mitad de arriba y la
+  - El movimiento está en `src/puntos/simulacion.js` (solo mueve los puntos despiertos) y la conversión de imagen a puntos,
+    en `src/puntos/muestreo.js`. Esa conversión es pesada y va en un hilo aparte (`sembrar.js` y `siembra.js`): cuando se
+    hacía en la página, trababa el desplazamiento un tercio de segundo al acercarse a la cita. Cada archivo de `public/img/puntos/` guarda la luz clara en la mitad de arriba y la
     roja en la de abajo; de las imágenes originales se sacaron los textos y la barra del programa que las hizo.
 - **Presencias** (`src/componentes/Presencia.jsx`, dibujos en `src/puntos/`): detalles chicos, de los mismos puntos, en el
   borde de los contenedores. Tienen que **inquietar, no dar ternura**, y **no dicen de dónde vienen**. Son de dos tipos,
   polillas y velas. Antes se probaron y se sacaron siluetas de espectros, cuervos (muy de Edgar Allan Poe) y dedos que
   agarraban los bordes: **sus cuentos no son de monstruos**.
-  - **Polillas** (`polillas.js`): negras, con las alas abiertas. Si las tocan se van a los tumbos hasta salir de la
-    pantalla y vuelven a posarse al rato. En «Corte de luz» van tres hacia la linterna. En las
-    tapas van al costado (`costado`), para no tapar el nombre. Están en *El año de la rata*,
+  - **Polillas** (`polillas.js`): negras, con las alas abiertas. Si las tocan se van a los tumbos hasta salir por un
+    costado de la página, y vuelven a posarse entre 11 y 19 segundos después de que dejan de verse. En «Corte de luz» van
+    tres hacia la linterna. En las tapas van al costado (`costado`), para no tapar el nombre. Están en *El año de la rata*,
     *Un lugar soleado para gente sombría* y el pie.
   - **Vuelan sobre la página, no sobre la pantalla:** si se desplaza la página mientras una se va o vuelve, la polilla
     se va con ella, como si anduviera por el cuarto (capa `.cielo-pagina`, del alto de la página). Antes quedaban
     quietas en la pantalla y parecían pegadas al vidrio. La única excepción son las del «Corte de luz» mientras siguen
     a la linterna, que está en la pantalla. Cuando vuelve la luz, se van por la página como las demás.
+  - **Siguen existiendo fuera de cuadro:** si al desplazar la página queda una volando más arriba o más abajo, espera ahí
+    y sigue su vuelo cuando se la vuelve a encuadrar. Antes desaparecía.
+  - **No se cuelgan al desplazar:** las velas y las polillas se animan desde una pantalla antes de verse hasta una pantalla
+    después. Antes arrancaban recién con la página quieta y, al arrastrar la barra, quedaban congeladas en un cuadro.
+    Probarlo siempre arrastrando la barra, no solo con la rueda.
   - **Velas** (`velas.js`): rojas y chorreadas, como las de los altares de la ruta. Se apagan con un hilo de humo y más
     tarde se prenden solas. Están junto a la cita del inicio, *La virgen de la tosquera*, dos libros de cuentos y la
     página perdida.
@@ -94,6 +100,11 @@ sobre la imagen** (agrupamiento de colores, de mayor a menor superficie), y la t
 
 ## Páginas
 
+En todas, el título cae a la misma altura y con la misma letra: la distancia al encabezado es `--aire-titulo` y el tamaño,
+`--t-h1`. La cabeza es `.pagina-cabeza`; la biografía, la ficha de libro y la página perdida arman la suya con la misma
+medida. En la ficha, en el celular, el título va antes que la tapa. Los párrafos cortan a unas 72 letras por renglón
+(`--renglon`, y `--columna` para los textos de lectura).
+
 1. **Inicio:** un pantallazo. De cada tema muestra una sola cosa y un botón a su página: un libro destacado y cuatro
    tapas, la serie con su tráiler, un ilustrador, la cita y el contacto. La biografía y los premios se sacaron para
    achicarlo: están en su página, que está en el menú.
@@ -132,11 +143,21 @@ sobre la imagen** (agrupamiento de colores, de mayor a menor superficie), y la t
     publican: no se usaban y no tenemos el permiso. Los retratos de puntos salen de dos de ellas.
 - **Retratos de puntos** (`puntos/`): hechos por el cliente sobre dos fotos de las que falta el crédito y el permiso.
 - **Tapas** (`tapas/<slug del libro>.jpg`): de Anagrama, Penguin Random House, Open Library y las cubiertas para prensa
-  de Páginas de Espuma. Para cambiar una, se reemplaza el archivo con el mismo nombre.
+  de Páginas de Espuma. Para cambiar una:
+  1. se reemplaza el archivo con el mismo nombre;
+  2. se corrigen sus `medidas` en `src/datos/libros.js` (ancho y alto en píxeles, para que la página no salte al cargar);
+  3. se rehace la chica, que es la que baja la lista del celular (`tapas/chicas/<slug>.webp`, 240 px de ancho). Desde la
+     carpeta del sitio, con el slug del libro:
+
+     ```
+     python -c "from PIL import Image; s='el-otro-lado'; im=Image.open(f'public/img/tapas/{s}.jpg').convert('RGB'); im.thumbnail((240,2000)); im.save(f'public/img/tapas/chicas/{s}.webp', quality=82)"
+     ```
+
+     Si la chica falta, el sitio usa la grande.
 - **Tráiler:** la imagen sigue saliendo de YouTube, igual que el video.
 
 Si una tapa falta, el sitio dibuja una tapa tipográfica en su lugar (hoy, *Éste es el mar* y *Chicos que vuelven*):
-una tapa fotocopiada, con el papel, el grano y el tóner del fanzine, el nombre en fraktur y la editorial en rojo sangre.
+una tapa fotocopiada, con el papel, el grano y el tóner del fanzine, el nombre en fraktur y la editorial en rojo oscuro.
 Antes era un recuadro negro y parecía un hueco.
 
 - **Para compartir** (`public/compartir.png`, 1200 × 630): la portada apaisada, con el nombre y el retrato del
@@ -172,3 +193,18 @@ libre, pero se podría pedir para la portada.
 - Para compartir y buscadores: imagen para compartir, `og:url`, `twitter:card`, canonical, ícono para la pantalla
   de inicio del celular, datos de persona (JSON-LD) y un aviso para quien navega sin JavaScript.
 - Las editoriales de las reediciones se leen «Emecé y Anagrama» en vez de «Emecé · Anagrama».
+
+### Segunda vuelta (23 de diciembre)
+
+- **Carga:** las tres letras principales se piden junto con la página (`index.html`), así el texto no aparece primero en
+  Georgia. Cada tapa y la foto de la biografía tienen su lugar guardado: ya no salta nada mientras carga. En el celular, la
+  página Libros pasó de 980 KB a menos de 400 por las tapas chicas.
+- **Celular:** el menú se cierra con Escape, al tocar cualquiera de sus links y al volver atrás (antes quedaba abierto al ir
+  de una ficha a Libros). Los links del encabezado, el pie y los filtros miden unos 45 px de alto. El aviso del corte de luz
+  dice «Tocá la pantalla» cuando no hay mouse. En la lista de libros no queda ninguno marcado como señalado.
+- **Lectura:** renglones más cortos y contraste medido sobre la imagen real en todas las páginas y fichas, en celular y compu.
+  El fondo de las fichas es más oscuro, porque las tapas blancas lo volvían gris. En el destacado del inicio, la luz de la
+  tapa termina donde empieza el texto.
+- **Teclado:** todo se recorre con el foco a la vista. «Bajar es lo peor» lleva también el foco a los libros.
+- «Ver en Netflix» va a la página de la serie. Antes iba a una búsqueda que pide iniciar sesión.
+- Se probó en Firefox y en Chrome.

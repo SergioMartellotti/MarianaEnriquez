@@ -32,7 +32,7 @@ export default function Obra() {
         <Filtros elegido={filtro} elegir={setFiltro} />
       </header>
 
-      <div className="gira">
+      <div className="pagina-cuerpo gira">
         <ol className="gira-lista">
           {lista.map((l) => (
             <li key={l.slug ?? l.titulo}>
@@ -41,7 +41,7 @@ export default function Obra() {
                   href={enlace(`libros/${l.slug}`)}
                   onPointerEnter={() => setSenalado(l.slug)}
                   onFocus={() => setSenalado(l.slug)}
-                  aria-current={l.slug === actual?.slug ? 'true' : undefined}
+                  className={l.slug === actual?.slug ? 'senalado' : undefined}
                 >
                   <span className="gira-anio">{l.anio}</span>
                   <span className="gira-titulo">{l.titulo}</span>
@@ -50,7 +50,7 @@ export default function Obra() {
                   </span>
                   {l.tapa && (
                     <span className="gira-miniatura" aria-hidden="true">
-                      <Tapa libro={l} />
+                      <Tapa libro={l} lugar="64px" />
                     </span>
                   )}
                 </a>
@@ -68,7 +68,8 @@ export default function Obra() {
         </ol>
         {actual && (
           <aside className="gira-tapa" aria-hidden="true">
-            <Tapa key={actual.slug} libro={actual} carga="eager" />
+            {/* En pantallas angostas no se ve: con 1px baja la chica, que la lista ya usa. */}
+            <Tapa key={actual.slug} libro={actual} carga="eager" lugar="(max-width: 820px) 1px, 420px" />
           </aside>
         )}
       </div>

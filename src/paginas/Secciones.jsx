@@ -49,55 +49,57 @@ const listaCuentos = (cuentos) => cuentos.map((c) => `«${c}»`).join(', ').repl
 export function PaginaAdaptaciones() {
   const [serie, ...peliculas] = adaptaciones;
   return (
-    <section className="seccion seccion-adaptaciones" aria-labelledby="adaptaciones-titulo">
-      <header className="seccion-cabeza">
+    <section aria-labelledby="adaptaciones-titulo">
+      <header className="pagina-cabeza">
         <h1 id="adaptaciones-titulo">Adaptaciones</h1>
         <p>Sus cuentos en Netflix y en el cine.</p>
       </header>
 
-      <article className="serie serie-completa" aria-labelledby="serie-titulo">
-        <Trailer id={serie.youtube} titulo={serie.titulo} />
-        <div className="serie-texto">
-          <p className="serie-donde">Serie de {serie.direccion} en {serie.donde}</p>
-          <h2 id="serie-titulo">{serie.titulo}</h2>
-          <p className="serie-sinopsis">{serie.sinopsis}</p>
-          <a className="boton" href={serie.enlace}>Ver en Netflix</a>
-        </div>
-        <Ficha
-          filas={[
-            ['Formato', serie.formato],
-            ['Estreno', serie.estreno],
-            ['Guion', serie.guion],
-            ['Con', serie.elenco.join(', ')],
-            ['Basada en', <>{listaCuentos(serie.basada)}, de <a href={enlace(`libros/${serie.libro}`)}>Un lugar soleado para gente sombría</a> y <a href={enlace('libros/los-peligros-de-fumar-en-la-cama')}>Los peligros de fumar en la cama</a></>],
-          ]}
-        />
-      </article>
+      <div className="pagina-cuerpo">
+        <article className="serie serie-completa" aria-labelledby="serie-titulo">
+          <Trailer id={serie.youtube} titulo={serie.titulo} />
+          <div className="serie-texto">
+            <p className="serie-donde">Serie de {serie.direccion} en {serie.donde}</p>
+            <h2 id="serie-titulo">{serie.titulo}</h2>
+            <p className="serie-sinopsis">{serie.sinopsis}</p>
+            <a className="boton" href={serie.enlace}>Ver en Netflix</a>
+          </div>
+          <Ficha
+            filas={[
+              ['Formato', serie.formato],
+              ['Estreno', serie.estreno],
+              ['Guion', serie.guion],
+              ['Con', serie.elenco.join(', ')],
+              ['Basada en', <>{listaCuentos(serie.basada)}, de <a href={enlace(`libros/${serie.libro}`)}>Un lugar soleado para gente sombría</a> y <a href={enlace('libros/los-peligros-de-fumar-en-la-cama')}>Los peligros de fumar en la cama</a></>],
+            ]}
+          />
+        </article>
 
-      <ul className="peliculas">
-        {peliculas.map((p) => {
-          const libro = libroPorSlug(p.libro);
-          return (
-            <li key={p.slug} className="pelicula con-presencia">
-              {p.slug === 'la-virgen-de-la-tosquera' && <Presencia tipo="velas" x={88} />}
-              <span className="pelicula-anio">{p.anio}</span>
-              <div className="pelicula-texto">
-                <h2>{p.titulo}</h2>
-                <p>{p.sinopsis}</p>
-                <Ficha
-                  filas={[
-                    ['Formato', p.formato],
-                    ['Dirección', p.direccion],
-                    ['Con', p.elenco?.join(', ')],
-                    ['Recorrido', p.estreno],
-                    ['Basada en', <>{p.novela ? 'Su primera novela,' : `${listaCuentos(p.basada)}, de`} <a href={enlace(`libros/${libro.slug}`)}>{libro.titulo}</a></>],
-                  ]}
-                />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+        <ul className="peliculas">
+          {peliculas.map((p) => {
+            const libro = libroPorSlug(p.libro);
+            return (
+              <li key={p.slug} className="pelicula con-presencia">
+                {p.slug === 'la-virgen-de-la-tosquera' && <Presencia tipo="velas" x={88} />}
+                <span className="pelicula-anio">{p.anio}</span>
+                <div className="pelicula-texto">
+                  <h2>{p.titulo}</h2>
+                  <p>{p.sinopsis}</p>
+                  <Ficha
+                    filas={[
+                      ['Formato', p.formato],
+                      ['Dirección', p.direccion],
+                      ['Con', p.elenco?.join(', ')],
+                      ['Recorrido', p.estreno],
+                      ['Basada en', <>{p.novela ? 'Su primera novela,' : `${listaCuentos(p.basada)}, de`} <a href={enlace(`libros/${libro.slug}`)}>{libro.titulo}</a></>],
+                    ]}
+                  />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
 }
@@ -140,23 +142,22 @@ function Paleta({ colores, libro }) {
 
 export function PaginaIlustrados() {
   return (
-    <section className="seccion seccion-ilustrados" aria-labelledby="ilustrados-titulo">
-      <header className="seccion-cabeza">
+    <section aria-labelledby="ilustrados-titulo">
+      <header className="pagina-cabeza">
         <h1 id="ilustrados-titulo">Sus cuentos, dibujados</h1>
-        <p>
-          Cuatro artistas pusieron imágenes a su terror. Cada panel lleva los colores de su libro, medidos sobre la tapa:
-          de ahí sale también el negro, el hueso y el rojo de este sitio.
-        </p>
+        <p>Cuatro artistas pusieron imágenes a su terror. Cada panel lleva los colores de su libro.</p>
       </header>
-      <ul className="ilustrados">
-        {ilustrados.map((il) => (
-          <li key={il.ilustrador}>
-            <PanelIlustrado ilustrado={il} Titulo="h2">
-              <Paleta colores={il.paleta} libro={libroPorSlug(il.libro).titulo} />
-            </PanelIlustrado>
-          </li>
-        ))}
-      </ul>
+      <div className="pagina-cuerpo">
+        <ul className="ilustrados">
+          {ilustrados.map((il) => (
+            <li key={il.ilustrador}>
+              <PanelIlustrado ilustrado={il} Titulo="h2">
+                <Paleta colores={il.paleta} libro={libroPorSlug(il.libro).titulo} />
+              </PanelIlustrado>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
@@ -192,12 +193,12 @@ export function PaginaContacto() {
   const correo = (valor, texto) =>
     valor ? <a href={`mailto:${valor}`}>{valor}</a> : <span className="pendiente">{texto}</span>;
   return (
-    <section className="seccion seccion-contacto" aria-labelledby="contacto-titulo">
-      <header className="seccion-cabeza">
+    <section aria-labelledby="contacto-titulo">
+      <header className="pagina-cabeza">
         <h1 id="contacto-titulo">Contacto</h1>
         <p>Para entrevistas, presentaciones, derechos y traducciones.</p>
       </header>
-      <div className="contacto-bloques">
+      <div className="pagina-cuerpo contacto-bloques">
         <div>
           <h2>Agencia literaria</h2>
           <p>Derechos de traducción, cine y series.</p>

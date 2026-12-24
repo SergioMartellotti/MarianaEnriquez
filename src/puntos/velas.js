@@ -107,7 +107,7 @@ export function velas({ el, x, cuantas = 3, quieto }) {
     prendida: true,
     desde: -Infinity, // cuándo se prendió o se apagó por última vez
   }));
-  let llegada = 0;
+  let llegada = 0; // cuándo aparecieron; en 0, todavía no
   let listas = false;
   let viento = 0;
   let encima = false;
@@ -127,6 +127,10 @@ export function velas({ el, x, cuantas = 3, quieto }) {
     const avance = limitar((ahora - llegada) / LLEGADA);
     listas = avance === 1;
     imprimir(ahora, avance);
+  };
+
+  const seguir = () => {
+    if (llegada) tiempo.latir(CUADRO, animar);
   };
 
   const prender = (una) => {
@@ -150,18 +154,18 @@ export function velas({ el, x, cuantas = 3, quieto }) {
   const { escala } = plancha;
   return {
     caja: [-26 * escala, -(VELAS[0].alto + 20) * escala, 26 * escala, 4],
+    // La primera vez que su lugar está bien a la vista.
     entrar() {
       if (quieto) {
         listas = true;
         imprimir(Infinity);
         return;
       }
-      if (!llegada) llegada = performance.now();
-      tiempo.latir(CUADRO, animar);
+      llegada = performance.now();
+      seguir();
     },
-    salir() {
-      tiempo.parar();
-    },
+    seguir,
+    parar: tiempo.parar,
     mirar({ x: px, lejos }) {
       encima = lejos === 0;
       const cerca = limitar(1 - lejos / 130);
